@@ -75,5 +75,12 @@ export const handler = async (context: Context) => {
       savedata.bird.customIcon.purchased = purchased
     }
   }
-  return jsonResponse({ success: true, message: null, data: savedata }, 200)
+  return jsonResponse(
+    {
+      success: true,
+      message: 'Successfully loaded account data',
+      data: savedata
+    },
+    200
+  )
 }

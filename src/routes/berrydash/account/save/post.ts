@@ -65,5 +65,8 @@ export const handler = async (context: Context) => {
   connection0.end()
   connection1.end()
 
-  return jsonResponse({ success: true, message: null })
+  return jsonResponse({
+    success: true,
+    message: 'Successfully saved account data'
+  })
 }
