@@ -50,6 +50,8 @@ import { handler as berryDashChatroomReportPostHandler } from './routes/berrydas
 import { handler as berryDashSplashTextGetHandler } from './routes/berrydash/splash-text/get'
 import { handler as berryDashSplashTextPostHandler } from './routes/berrydash/splash-text/post'
 
+import { handler as berryDashRenderIconGetHandler } from './routes/berrydash/render-icon/get'
+
 dotenv.config({ quiet: true })
 
 const intNotStr = (name: string) => {
@@ -1315,6 +1317,29 @@ app.post('/berrydash/splash-text', berryDashSplashTextPostHandler, {
   }),
   headers: t.Object({
     authorization: t.String(),
+    'x-forwarded-for': t.Optional(
+      t.String({
+        hide: true
+      })
+    )
+  })
+})
+app.get('/berrydash/render-icon', berryDashRenderIconGetHandler, {
+  detail: {
+    description: 'The endpoint for rendering icons like in-game.',
+    tags: ['Berry Dash', 'Icons']
+  },
+  query: t.Object({
+    icon: t.String(),
+    overlay: t.String(),
+    birdR: t.String(),
+    birdG: t.String(),
+    birdB: t.String(),
+    overlayR: t.String(),
+    overlayG: t.String(),
+    overlayB: t.String()
+  }),
+  headers: t.Object({
     'x-forwarded-for': t.Optional(
       t.String({
         hide: true
