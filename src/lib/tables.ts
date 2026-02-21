@@ -151,5 +151,6 @@ export const berryDashSplashTexts = mysqlTable('splashtexts', {
   userId: bigint('userId', { mode: 'number' }).notNull(),
   content: varchar('content', { length: 72 }).notNull(),
   timestamp: bigint('timestamp', { mode: 'number' }).notNull(),
-  state: tinyint('state').default(0).notNull()
+  state: tinyint('state').default(0).notNull(),
+  attributes: text('attributes')
 })

@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Feb 13, 2026 at 09:50 AM
--- Server version: 11.8.5-MariaDB-log
--- PHP Version: 8.5.2
+-- Generation Time: Feb 21, 2026 at 09:07 PM
+-- Server version: 11.8.6-MariaDB-log
+-- PHP Version: 8.5.3
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -79,7 +79,8 @@ CREATE TABLE `splashtexts` (
   `userId` bigint(20) NOT NULL,
   `content` varchar(72) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `timestamp` bigint(20) NOT NULL,
-  `state` tinyint(1) NOT NULL DEFAULT 0
+  `state` tinyint(1) NOT NULL DEFAULT 0,
+  `attributes` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED;
 
 -- --------------------------------------------------------

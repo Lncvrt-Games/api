@@ -1303,7 +1303,9 @@ app.get('/berrydash/splash-text', berryDashSplashTextGetHandler, {
       t.String({
         hide: true
       })
-    )
+    ),
+    requester: t.Optional(t.String()),
+    clientversion: t.Optional(t.String())
   })
 })
 app.post('/berrydash/splash-text', berryDashSplashTextPostHandler, {
