@@ -97,7 +97,17 @@ const app = new Elysia({
     })
   )
 
+interface ClientInfoData {
+  Id: string
+  SceneName: string
+  LastSceneName: string | null
+  Requester: string
+  ClientVersion: string
+  ClientPlatform: string
+}
+
 const clients = new Set<ElysiaWS>()
+const clientInfo: ClientInfoData[] = []
 
 app.ws('/ws', {
   maxPayloadLength: 10 * 1024 * 1024,
@@ -106,9 +116,34 @@ app.ws('/ws', {
     console.log(ws.id, 'connected')
   },
   async message (ws, message: any) {
-    console.log('received:', message, 'from', ws.id)
+    // console.log('received:', message, 'from', ws.id)
     if (message.type) {
-      if (message.type == 'edit') {
+      if (message.type == 'connected_with_current_scene') {
+        if (
+          !message.sceneName ||
+          !message.Requester ||
+          !message.ClientVersion ||
+          !message.ClientPlatform ||
+          !message.timestamp
+        )
+          return
+        const data: ClientInfoData = {
+          Id: ws.id,
+          SceneName: message.sceneName,
+          LastSceneName: null,
+          Requester: message.Requester,
+          ClientVersion: message.ClientVersion,
+          ClientPlatform: message.ClientPlatform
+        }
+        clientInfo.push(data)
+      } else if (message.type == 'scene_change') {
+        if (!message.to || !message.from) return
+        const client = clientInfo.find(client => client.Id === ws.id)
+        if (client) {
+          client.SceneName = message.to
+          client.LastSceneName = message.from
+        }
+      } else if (message.type == 'edit') {
         if (
           message.kind &&
           message.kind == 'chatroom_message' &&
@@ -154,6 +189,8 @@ app.ws('/ws', {
 
           if (result[0].affectedRows == 1) {
             for (const client of clients) {
+              if (!clientInfo.some(clientInfo => clientInfo.Id === client.id))
+                return
               client.send(
                 JSON.stringify({
                   for: message.type + ':' + message.kind,
@@ -229,6 +266,8 @@ app.ws('/ws', {
 
             if (!chatRows.reverse()[0])
               for (const client of clients) {
+                if (!clientInfo.some(clientInfo => clientInfo.Id === client.id))
+                  return
                 client.send(
                   JSON.stringify({
                     for: message.type + ':' + message.kind,
@@ -252,6 +291,8 @@ app.ws('/ws', {
               .execute()
             if (!userData[0])
               for (const client of clients) {
+                if (!clientInfo.some(clientInfo => clientInfo.Id === client.id))
+                  return
                 client.send(
                   JSON.stringify({
                     for: message.type + ':' + message.kind,
@@ -273,6 +314,8 @@ app.ws('/ws', {
             let savedata = JSON.parse(userData[0].saveData)
 
             for (const client of clients) {
+              if (!clientInfo.some(clientInfo => clientInfo.Id === client.id))
+                return
               client.send(
                 JSON.stringify({
                   for: message.type + ':' + message.kind,
@@ -378,6 +421,8 @@ app.ws('/ws', {
           let savedata = JSON.parse(userData[0].saveData)
 
           for (const client of clients) {
+            if (!clientInfo.some(clientInfo => clientInfo.Id === client.id))
+              return
             client.send(
               JSON.stringify({
                 for: message.type + ':' + message.kind,
