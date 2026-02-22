@@ -47,6 +47,7 @@ export const handler = async (context: Context) => {
     userSaveData.account.id = null
     userSaveData.account.name = null
     userSaveData.account.session = null
+    if (userSaveData.account.admin) delete userSaveData.account.admin
   } catch {
     connection0.end()
     connection1.end()

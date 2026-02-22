@@ -45,7 +45,7 @@ export const handler = async (context: Context) => {
     .where(eq(berryDashUserData.id, userId))
     .execute()
   const result2 = await db0
-    .select({ username: users.username })
+    .select({ username: users.username, admin: users.admin })
     .from(users)
     .where(eq(users.id, userId))
     .execute()
@@ -64,6 +64,7 @@ export const handler = async (context: Context) => {
   savedata.account.id = userId
   savedata.account.name = result2[0].username
   savedata.account.session = authorizationToken
+  if (result2[0].admin) savedata.account.admin = true
   if (savedata.version != '1') {
     savedata.version = '1'
     if (savedata.bird.customIcon.data) {

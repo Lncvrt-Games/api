@@ -19,6 +19,7 @@ export const users = mysqlTable('users', {
   token: varchar('token', { length: 512 }).notNull(),
   latestIp: varchar('latest_ip', { length: 255 }),
   registerTime: bigint('register_time', { mode: 'number' }).notNull(),
+  admin: boolean('admin').default(false).notNull(),
   leaderboardsBanned: boolean('leaderboards_banned').default(false).notNull()
 })
 
