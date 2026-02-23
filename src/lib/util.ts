@@ -125,7 +125,7 @@ export const validateTurnstile = async (token: string, remoteip: string) => {
     }
   )
 
-  return response.data.success
+  return response.data
 }
 
 export const validateVerifyCode = async (

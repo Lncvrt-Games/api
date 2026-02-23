@@ -24,7 +24,7 @@ export const handler = async (context: Context) => {
       {
         success: false,
         message: 'Unable to verify captcha key',
-        data: null
+        data: 'No token in body or no valid IP'
       },
       400
     )
@@ -35,7 +35,7 @@ export const handler = async (context: Context) => {
       {
         success: false,
         message: 'Unable to verify captcha key',
-        data: null
+        data: result
       },
       400
     )
