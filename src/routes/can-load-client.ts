@@ -22,7 +22,7 @@ export const handler = async ({ request, set }: Context) => {
       permissions = "client"
     }
 
-    return permissions + ';1.1.0'
+    return permissions + ';' + allowedVersions[allowedVersions.length - 1]
   }
   else if (isLatestVersion(clientVersion)) return '1'
   else if (isBetaVersion(clientVersion)) return '4'
