@@ -11,7 +11,19 @@ export const handler = async ({ request, set }: Context) => {
   const requester = request.headers.get('Requester') ?? '0'
   const clientVersion = request.headers.get('ClientVersion') ?? '0'
 
-  if (requester === 'BerryDashGodotClient') return 'all;1.0.0'
+  if (requester === 'BerryDashGodotClient') {
+    const allowedVersions = ["1.0.0", "1.1.0"]
+
+    let permissions = "all"
+
+    if (allowedVersions.indexOf(clientVersion) !== -1) {
+      permissions = "all"
+    } else {
+      permissions = "client"
+    }
+
+    return permissions + ';1.1.0'
+  }
   else if (isLatestVersion(clientVersion)) return '1'
   else if (isBetaVersion(clientVersion)) return '4'
   else if (
