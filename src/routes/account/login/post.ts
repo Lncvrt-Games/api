@@ -27,7 +27,8 @@ export const handler = async (context: Context) => {
       id: users.id,
       username: users.username,
       password: users.password,
-      token: users.token
+      token: users.token,
+      admin: users.admin
     })
     .from(users)
     .where(eq(users.username, body.username))
@@ -61,7 +62,8 @@ export const handler = async (context: Context) => {
     data: {
       session: user[0].token,
       username: user[0].username,
-      id: user[0].id
+      id: user[0].id,
+      admin: user[0].admin
     }
   })
 }
