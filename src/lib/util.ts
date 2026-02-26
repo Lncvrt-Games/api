@@ -15,7 +15,7 @@ import { and, eq, sql } from 'drizzle-orm'
 import { verifyCodes } from './tables'
 
 export const jsonResponse = (data: any, status = 200) => {
-  return new Response(JSON.stringify(data, null, 2), {
+  return new Response(JSON.stringify(data), {
     status,
     headers: { 'Content-Type': 'application/json' }
   })
