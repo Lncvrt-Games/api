@@ -12,11 +12,11 @@ import { handler as getVerifyCodeHandler } from './routes/get-verify-code'
 
 import { handler as canLoadClientHandler } from './routes/can-load-client'
 
-import { handler as launcherVersionsHandler } from './routes/launcher/versions'
-import { handler as launcherLatestHandler } from './routes/launcher/latest'
-import { handler as launcherDownloadHandler } from './routes/launcher/download'
-import { handler as launcherLoaderLatestHandler } from './routes/launcher/loader/latest'
-import { handler as launcherLoaderUpdateDataHandler } from './routes/launcher/loader/update-data'
+import { handler as launcherVersionsHandler } from './routes/launcher/versions/get'
+import { handler as launcherLatestHandler } from './routes/launcher/latest/get'
+import { handler as launcherDownloadHandler } from './routes/launcher/download/get'
+import { handler as launcherLoaderLatestHandler } from './routes/launcher/loader/latest/get'
+import { handler as launcherLoaderUpdateDataHandler } from './routes/launcher/loader/update-data/get'
 
 import { handler as accountLoginPostHandler } from './routes/account/login/post'
 import { handler as accountRegisterPostHandler } from './routes/account/register/post'
@@ -576,7 +576,12 @@ app.get('/launcher/versions', context => launcherVersionsHandler(context), {
   },
   query: t.Object({
     platform: t.Optional(t.String({ examples: ['windows', 'macos', 'linux'] })),
-    arch: t.Optional(t.String({ examples: ['x86_64', 'aarch64'] }))
+    arch: t.Optional(t.String({ examples: ['x86', 'x64', 'arm64'] })),
+    game: t.Optional(
+      t.String({
+        description: "Adding this will make it only show a Game ID's versions"
+      })
+    )
   }),
   headers: t.Object({
     'x-forwarded-for': t.Optional(
@@ -600,11 +605,9 @@ app.get('/launcher/latest', launcherLatestHandler, {
   })
 })
 app.get('/launcher/download', context => launcherDownloadHandler(context), {
-  detail: {
-    hide: true
-  },
   query: t.Object({
-    id: t.String()
+    versionId: t.Optional(t.String({ hide: true })),
+    downloadId: t.String()
   }),
   headers: t.Object({
     'x-forwarded-for': t.Optional(

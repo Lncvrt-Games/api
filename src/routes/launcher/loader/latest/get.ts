@@ -1,6 +1,6 @@
-import { launcherUpdates } from '../../lib/tables'
+import { loaderUpdates } from '../../../../lib/tables'
 import { desc, eq } from 'drizzle-orm'
-import { getDatabaseConnection, jsonResponse } from '../../lib/util'
+import { getDatabaseConnection, jsonResponse } from '../../../../lib/util'
 
 export const handler = async () => {
   const dbResult = getDatabaseConnection(0)
@@ -10,11 +10,11 @@ export const handler = async () => {
 
   const version = await db
     .select({
-      id: launcherUpdates.id
+      id: loaderUpdates.id
     })
-    .from(launcherUpdates)
-    .where(eq(launcherUpdates.hidden, false))
-    .orderBy(desc(launcherUpdates.place))
+    .from(loaderUpdates)
+    .where(eq(loaderUpdates.hidden, false))
+    .orderBy(desc(loaderUpdates.place))
     .limit(1)
 
   connection.end()

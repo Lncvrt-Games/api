@@ -1,6 +1,6 @@
-import { launcherUpdates } from '../../../lib/tables'
+import { launcherUpdates } from '../../../../lib/tables'
 import { desc, eq } from 'drizzle-orm'
-import { getDatabaseConnection, jsonResponse } from '../../../lib/util'
+import { getDatabaseConnection, jsonResponse } from '../../../../lib/util'
 import { Context } from 'elysia'
 
 export const handler = async (context: Context) => {

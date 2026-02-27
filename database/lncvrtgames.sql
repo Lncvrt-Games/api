@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Feb 22, 2026 at 03:13 PM
+-- Generation Time: Feb 27, 2026 at 05:46 AM
 -- Server version: 11.8.6-MariaDB-log
 -- PHP Version: 8.5.3
 
@@ -20,6 +20,20 @@ SET time_zone = "+00:00";
 --
 -- Database: `lncvrtgames`
 --
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `cdnfiles`
+--
+
+CREATE TABLE `cdnfiles` (
+  `id` bigint(20) NOT NULL,
+  `path` varchar(4096) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `hash` char(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `size` bigint(20) NOT NULL,
+  `mimeType` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- --------------------------------------------------------
 
@@ -61,20 +75,16 @@ CREATE TABLE `launcherupdates` (
 CREATE TABLE `launcherversionmanifest` (
   `id` varchar(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `displayName` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `versionName` text NOT NULL,
+  `downloads` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '\'\\\'{}\\\'\'',
   `releaseDate` bigint(20) NOT NULL,
-  `downloadUrlVersion` text NOT NULL,
-  `downloadUrls` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
-  `platforms` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
-  `executables` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `hidden` tinyint(1) NOT NULL DEFAULT 1,
   `game` bigint(20) NOT NULL DEFAULT 0,
   `place` bigint(20) NOT NULL DEFAULT 0,
-  `sha512sums` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '[]',
-  `sizes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '[]',
   `changelog` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   `category` int(11) NOT NULL DEFAULT -1,
   `lastRevision` bigint(20) NOT NULL DEFAULT 0,
-  `downloads` bigint(20) NOT NULL DEFAULT 0
+  `downloadCount` bigint(20) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED;
 
 -- --------------------------------------------------------
@@ -143,6 +153,12 @@ CREATE TABLE `verifycodes` (
 --
 
 --
+-- Indexes for table `cdnfiles`
+--
+ALTER TABLE `cdnfiles`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Indexes for table `games`
 --
 ALTER TABLE `games`
@@ -188,6 +204,12 @@ ALTER TABLE `verifycodes`
 --
 -- AUTO_INCREMENT for dumped tables
 --
+
+--
+-- AUTO_INCREMENT for table `cdnfiles`
+--
+ALTER TABLE `cdnfiles`
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `games`
