@@ -20,7 +20,8 @@ export const handler = async (context: Context) => {
   let platString = null
   if (!showAll) {
     if (platform == 'windows') {
-      if (arch == 'x86_64') platString = 'windows-x64'
+      if (arch == 'x86') platString = 'windows-x86'
+      else if (arch == 'x86_64') platString = 'windows-x64'
       else if (arch == 'aarch64') platString = 'windows-arm64'
       else {
         connection.end()
@@ -30,7 +31,9 @@ export const handler = async (context: Context) => {
         )
       }
     } else if (platform == 'linux') {
-      if (arch == 'x86_64') platString = 'linux-x64'
+      if (arch == 'x86') platString = 'linux-x86'
+      else if (arch == 'x86_64') platString = 'linux-x64'
+      else if (arch == 'aarch64') platString = 'linux-arm64'
       else {
         connection.end()
         return jsonResponse(
