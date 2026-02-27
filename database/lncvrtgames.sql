@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Feb 27, 2026 at 05:46 AM
+-- Generation Time: Feb 27, 2026 at 06:09 AM
 -- Server version: 11.8.6-MariaDB-log
 -- PHP Version: 8.5.3
 
@@ -76,7 +76,8 @@ CREATE TABLE `launcherversionmanifest` (
   `id` varchar(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `displayName` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `versionName` text NOT NULL,
-  `downloads` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '\'\\\'{}\\\'\'',
+  `downloads` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '{}',
+  `executables` text NOT NULL DEFAULT '[]',
   `releaseDate` bigint(20) NOT NULL,
   `hidden` tinyint(1) NOT NULL DEFAULT 1,
   `game` bigint(20) NOT NULL DEFAULT 0,

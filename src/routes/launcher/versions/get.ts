@@ -87,6 +87,7 @@ export const handler = async (context: Context) => {
       game: launcherVersionManifest.game,
       versionName: launcherVersionManifest.versionName,
       downloads: launcherVersionManifest.downloads,
+      executables: launcherVersionManifest.executables,
       place: launcherVersionManifest.place,
       changelog: launcherVersionManifest.changelog,
       category: launcherVersionManifest.category,
@@ -110,17 +111,27 @@ export const handler = async (context: Context) => {
   const versions = versionsRaw
     .map(v => {
       const downloads: Record<string, number> = JSON.parse(v.downloads)
+      const executables: (string | null)[] = JSON.parse(v.executables)
 
       let download: string | undefined = undefined
+      let executable: string | null | undefined = undefined
+
       if (platformsToShow) {
+        const downloadKeys = Object.keys(downloads)
         for (const key of platformsToShow) {
-          if (key in downloads) download = key
+          if (key in downloads) {
+            download = key
+            const idx = downloadKeys.indexOf(key)
+            executable = executables[idx] ?? null
+          }
         }
       }
 
       const { versionName, ...rest } = v
       return {
         ...rest,
+        executables: platformsToShow ? undefined : executables,
+        executable: platformsToShow ? executable : undefined,
         downloads: platformsToShow ? undefined : downloads,
         download: platformsToShow
           ? download
