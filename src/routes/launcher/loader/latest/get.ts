@@ -1,6 +1,10 @@
 import { loaderUpdates } from '../../../../lib/tables'
 import { desc, eq } from 'drizzle-orm'
-import { getDatabaseConnection, jsonResponse } from '../../../../lib/util'
+import {
+  generateSignature,
+  getDatabaseConnection,
+  jsonResponse
+} from '../../../../lib/util'
 
 export const handler = async () => {
   const dbResult = getDatabaseConnection(0)
@@ -19,5 +23,10 @@ export const handler = async () => {
 
   connection.end()
 
-  return version[0].id
+  return new Response(version[0].id, {
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Signature': generateSignature(version[0].id)
+    }
+  })
 }
