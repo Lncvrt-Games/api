@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Feb 21, 2026 at 09:07 PM
+-- Generation Time: Mar 05, 2026 at 06:35 PM
 -- Server version: 11.8.6-MariaDB-log
 -- PHP Version: 8.5.3
 
@@ -119,7 +119,7 @@ CREATE TABLE `userposts` (
 --
 ALTER TABLE `chatroom_reports`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `chatId` (`chatId`);
+  ADD KEY `chatroom_reports?chatId` (`chatId`);
 
 --
 -- Indexes for table `chats`
@@ -199,7 +199,7 @@ ALTER TABLE `userposts`
 -- Constraints for table `chatroom_reports`
 --
 ALTER TABLE `chatroom_reports`
-  ADD CONSTRAINT `chatId` FOREIGN KEY (`chatId`) REFERENCES `chats` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `chatroom_reports?chatId` FOREIGN KEY (`chatId`) REFERENCES `chats` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
