@@ -61,7 +61,7 @@ export const handler = async (context: Context) => {
       if (arch == 'x86_64' || arch == 'x64')
         platformsToShow = ['macos-x64', 'macos-universal']
       else if (arch == 'aarch64' || arch == 'arm64')
-        platformsToShow = ['macos-arm64', 'macos-universal']
+        platformsToShow = ['macos-arm64', 'macos-universal', 'macos-x64']
       else {
         connection.end()
         return jsonResponse(
