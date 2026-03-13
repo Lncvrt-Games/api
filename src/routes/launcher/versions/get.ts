@@ -39,8 +39,8 @@ export const handler = async (context: Context) => {
       if (arch == 'x86') platformsToShow = ['linux-x64']
       else if (arch == 'x86_64' || arch == 'x64')
         platformsToShow = [
-          'linux-x86',
           'linux-x64',
+          'linux-x86',
           'windows-x64',
           'windows-x86'
         ]
