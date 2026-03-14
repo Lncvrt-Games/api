@@ -93,6 +93,7 @@ export const handler = async (context: Context) => {
       versionName: launcherVersionManifest.versionName,
       downloads: launcherVersionManifest.downloads,
       executables: launcherVersionManifest.executables,
+      modSupportDownloads: launcherVersionManifest.modSupportDownloads,
       place: launcherVersionManifest.place,
       changelog: launcherVersionManifest.changelog,
       category: launcherVersionManifest.category,
@@ -117,6 +118,9 @@ export const handler = async (context: Context) => {
     .map(v => {
       const downloads: Record<string, number> = JSON.parse(v.downloads)
       const executables: (string | null)[] = JSON.parse(v.executables)
+      const modSupportDownload: Record<string, number> = JSON.parse(
+        v.modSupportDownloads
+      )
 
       let download: string | undefined = undefined
       let executable: string | null | undefined = undefined
@@ -139,9 +143,15 @@ export const handler = async (context: Context) => {
         executables: platformsToShow ? undefined : executables,
         executable: platformsToShow ? executable : undefined,
         downloads: platformsToShow ? undefined : downloads,
+        modSupportDownloads: platformsToShow ? undefined : modSupportDownload,
         download: platformsToShow
           ? download
             ? downloads[download]
+            : undefined
+          : undefined,
+        modSupportDownload: platformsToShow
+          ? download
+            ? modSupportDownload[download]
             : undefined
           : undefined,
         wine:
