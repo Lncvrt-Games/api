@@ -33,7 +33,7 @@ export const handler = async (context: Context) => {
   return jsonResponse({
     success: true,
     data: {
-      url: 'https://archive.org/download/lncvrt-games/' + result[0].path,
+      url: 'https://games-r2.lncvrt.xyz/' + result[0].path,
       hash: result[0].hash
     }
   })
