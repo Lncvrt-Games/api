@@ -84,7 +84,7 @@ export const handler = async (context: Context) => {
     })
     .from(mods)
     .where(eq(mods.hidden, false))
-    .orderBy(asc(mods.id))
+    .orderBy(asc(mods.downloadCount), asc(mods.id))
     .execute()
 
   const modsFinal = (
