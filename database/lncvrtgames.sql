@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Mar 24, 2026 at 09:47 PM
+-- Generation Time: Mar 24, 2026 at 10:33 PM
 -- Server version: 10.11.14-MariaDB-0ubuntu0.24.04.1
 -- PHP Version: 8.3.30
 
@@ -111,6 +111,7 @@ CREATE TABLE `loaderupdates` (
 CREATE TABLE `mods` (
   `id` bigint(20) NOT NULL,
   `name` text NOT NULL,
+  `creators` text NOT NULL DEFAULT '[]',
   `description` text DEFAULT NULL,
   `downloadCount` bigint(20) NOT NULL DEFAULT 0,
   `hidden` tinyint(1) NOT NULL DEFAULT 1

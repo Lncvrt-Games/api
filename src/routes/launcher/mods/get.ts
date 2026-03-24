@@ -2,9 +2,10 @@ import {
   games,
   launcherVersionManifest,
   mods,
-  modVersions
+  modVersions,
+  users
 } from '../../../lib/tables'
-import { and, asc, desc, eq } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
 import { getDatabaseConnection, jsonResponse } from '../../../lib/util'
 import { Context } from 'elysia'
 
@@ -83,6 +84,7 @@ export const handler = async (context: Context) => {
     .select({
       id: mods.id,
       name: mods.name,
+      creators: mods.creators,
       description: mods.description,
       downloadCount: mods.downloadCount
     })
@@ -126,10 +128,17 @@ export const handler = async (context: Context) => {
 
         if (!download || !downloads[download]) return
 
+        const creators = await db
+          .select({ username: users.username })
+          .from(users)
+          .where(inArray(users.id, JSON.parse(v.creators)))
+          .execute()
+
         return {
           id: v.id,
           name: v.name,
           description: v.description,
+          creators: creators.map(u => u.username),
           downloads: v.downloadCount,
           released: vi[vi.length - 1].releaseDate,
           updated: vi[0].releaseDate,

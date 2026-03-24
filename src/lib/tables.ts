@@ -106,6 +106,7 @@ export const cdnFiles = mysqlTable('cdnfiles', {
 export const mods = mysqlTable('mods', {
   id: bigint('id', { mode: 'number' }).primaryKey().autoincrement().notNull(),
   name: text('name').notNull(),
+  creators: text('creators').default('{}').notNull(),
   description: text('description').notNull(),
   downloadCount: bigint('downloadCount', { mode: 'number' })
     .notNull()
