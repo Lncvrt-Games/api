@@ -1,11 +1,5 @@
-import {
-  games,
-  launcherVersionManifest,
-  mods,
-  modVersions,
-  users
-} from '../../../lib/tables'
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
+import { mods, modVersions, users } from '../../../lib/tables'
+import { and, asc, desc, eq, inArray } from 'drizzle-orm'
 import { getDatabaseConnection, jsonResponse } from '../../../lib/util'
 import { Context } from 'elysia'
 
@@ -90,7 +84,7 @@ export const handler = async (context: Context) => {
     })
     .from(mods)
     .where(eq(mods.hidden, false))
-    .orderBy(desc(mods.id))
+    .orderBy(asc(mods.id))
     .execute()
 
   const modsFinal = (
