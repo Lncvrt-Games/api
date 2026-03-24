@@ -112,7 +112,7 @@ export const handler = async (context: Context) => {
           .orderBy(desc(modVersions.releaseDate))
           .execute()
 
-        if (!vi || vi.length <= 1) return
+        if (!vi || vi.length < 1) return
 
         const downloads: Record<string, number> = JSON.parse(vi[0].downloads)
         let download: string | undefined = undefined
