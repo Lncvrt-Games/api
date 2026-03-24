@@ -13,6 +13,7 @@ import { handler as getVerifyCodeHandler } from './routes/get-verify-code'
 
 import { handler as canLoadClientHandler } from './routes/can-load-client'
 
+import { handler as launcherModsGetHandler } from './routes/launcher/mods/get'
 import { handler as launcherVersionsHandler } from './routes/launcher/versions/get'
 import { handler as launcherLatestHandler } from './routes/launcher/latest/get'
 import { handler as launcherDownloadHandler } from './routes/launcher/download/get'
@@ -947,6 +948,24 @@ app.post('/get-verify-code', context => getVerifyCodeHandler(context), {
   })
 })
 app.get('/can-load-client', context => canLoadClientHandler(context), {
+  headers: t.Object({
+    'x-forwarded-for': t.Optional(
+      t.String({
+        hide: true
+      })
+    )
+  })
+})
+app.get('/launcher/mods', context => launcherModsGetHandler(context), {
+  detail: {
+    description: 'The endpoint for getting mods for a version.',
+    tags: ['Launcher']
+  },
+  query: t.Object({
+    platform: t.String({ examples: ['windows', 'macos', 'linux'] }),
+    arch: t.String({ examples: ['x86', 'x64', 'arm64'] }),
+    version: t.String()
+  }),
   headers: t.Object({
     'x-forwarded-for': t.Optional(
       t.String({

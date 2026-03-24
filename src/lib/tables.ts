@@ -103,6 +103,27 @@ export const cdnFiles = mysqlTable('cdnfiles', {
   mimeType: varchar('mimeType', { length: 255 })
 })
 
+export const mods = mysqlTable('mods', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement().notNull(),
+  name: text('name').notNull(),
+  description: text('description').notNull(),
+  downloadCount: bigint('downloadCount', { mode: 'number' })
+    .notNull()
+    .default(0),
+  hidden: boolean('hidden').default(false).notNull()
+})
+
+export const modVersions = mysqlTable('modversions', {
+  id: text('id').primaryKey().notNull(),
+  downloads: text('downloads').default('{}').notNull(),
+  gameVersion: varchar('gameVersion', { length: 24 })
+    .notNull()
+    .references(() => launcherVersionManifest.id),
+  releaseDate: bigint('releaseDate', { mode: 'number' }).notNull(),
+  changelog: text('changelog'),
+  hidden: boolean('hidden').default(false).notNull()
+})
+
 // berrydashdatabase
 
 export const berryDashUserData = mysqlTable('userdata', {
