@@ -82,7 +82,8 @@ const app = new Elysia({
   .use(
     cors({
       origin: '*',
-      methods: ['POST', 'GET']
+      methods: ['POST', 'GET'],
+      exposeHeaders: '*'
     })
   )
   .use(
