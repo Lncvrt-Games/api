@@ -1,5 +1,5 @@
 import { Context } from 'elysia'
-import { cdnFiles, launcherVersionManifest } from '../../../lib/tables'
+import { cdnFiles, launcherVersionManifest, mods } from '../../../lib/tables'
 import { getDatabaseConnection, jsonResponse } from '../../../lib/util'
 import { eq, sql } from 'drizzle-orm'
 
@@ -8,7 +8,8 @@ export const handler = async (context: Context) => {
   if (!dbResult) return jsonResponse({ success: false, data: null }, 400)
   const { connection, db } = dbResult
 
-  const gameId = context.query.gameId
+  const versionId = context.query.versionId
+  const modId = context.query.modId
   const downloadId = Number(context.query.downloadId)
 
   const result = await db
@@ -20,13 +21,21 @@ export const handler = async (context: Context) => {
   if (result.length != 1)
     return jsonResponse({ success: false, data: null }, 400)
 
-  if (gameId)
+  if (versionId)
     await db
       .update(launcherVersionManifest)
       .set({
         downloads: sql`${launcherVersionManifest.downloads} + 1`
       })
-      .where(eq(launcherVersionManifest.id, gameId))
+      .where(eq(launcherVersionManifest.id, versionId))
+
+  if (modId)
+    await db
+      .update(mods)
+      .set({
+        downloadCount: sql`${mods.downloadCount} + 1`
+      })
+      .where(eq(mods.id, Number(modId)))
 
   connection.end()
 

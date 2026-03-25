@@ -1014,6 +1014,7 @@ app.get('/launcher/latest', launcherLatestHandler, {
 app.get('/launcher/download', context => launcherDownloadHandler(context), {
   query: t.Object({
     versionId: t.Optional(t.String({ hide: true })),
+    modId: t.Optional(t.String({ hide: true })),
     downloadId: t.String()
   }),
   headers: t.Object({
