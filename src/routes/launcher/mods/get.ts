@@ -1,5 +1,5 @@
 import { mods, modVersions, users } from '../../../lib/tables'
-import { and, asc, desc, eq, inArray } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, like } from 'drizzle-orm'
 import { getDatabaseConnection, jsonResponse } from '../../../lib/util'
 import { Context } from 'elysia'
 
@@ -102,7 +102,8 @@ export const handler = async (context: Context) => {
           .where(
             and(
               eq(modVersions.hidden, false),
-              eq(modVersions.gameVersion, version)
+              eq(modVersions.gameVersion, version),
+              like(modVersions.id, `${v.id}%`)
             )
           )
           .orderBy(desc(modVersions.releaseDate))
