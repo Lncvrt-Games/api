@@ -95,11 +95,12 @@ export const resetCodes = mysqlTable('resetcodes', {
   type: int('type').notNull()
 })
 
-export const cdnFiles = mysqlTable('cdnfiles', {
+export const files = mysqlTable('files', {
   id: bigint('id', { mode: 'number' }).primaryKey().autoincrement().notNull(),
   path: varchar('path', { length: 4096 }).notNull(),
   hash: char('hash', { length: 128 }).notNull(),
   size: bigint('size', { mode: 'number' }).notNull(),
+  host: int('size').notNull().default(0),
   mimeType: varchar('mimeType', { length: 255 })
 })
 
