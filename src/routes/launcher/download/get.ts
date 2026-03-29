@@ -40,7 +40,7 @@ export const handler = async (context: Context) => {
     data: {
       url:
         result[0].host == 1
-          ? `https://github.com/${result[0].path[0]}/${result[0].path[1]}/releases/download/${result[0].path[2]}/${result[0].path[3]}`
+          ? 'https://github.com/' + result[0].path
           : 'https://games-r2.lncvrt.xyz/' + result[0].path,
       hash: result[0].hash
     }
