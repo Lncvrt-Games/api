@@ -100,7 +100,7 @@ export const files = mysqlTable('files', {
   path: varchar('path', { length: 4096 }).notNull(),
   hash: char('hash', { length: 128 }).notNull(),
   size: bigint('size', { mode: 'number' }).notNull(),
-  host: int('size').notNull().default(0),
+  host: int('host').notNull().default(0),
   mimeType: varchar('mimeType', { length: 255 })
 })
 
