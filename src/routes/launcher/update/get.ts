@@ -27,7 +27,7 @@ export const handler = async (context: Context) => {
   if (versionsData.length != 1) return
 
   const downloadData = JSON.parse(versionsData[0].downloadData)[
-    (target + '-' + arch)
+    target
       .replace('windows', 'win')
       .replace('darwin', 'macos')
       .replace('x86_64', 'x64')
@@ -44,14 +44,6 @@ export const handler = async (context: Context) => {
     .where(eq(files.id, downloadData.download))
 
   if (fileInfo.length != 1) return
-
-  console.log({
-    version: versionsData[0].version,
-    notes: versionsData[0].notes,
-    pub_date: versionsData[0].releaseDate,
-    url: 'https://games-r2.lncvrt.xyz/' + fileInfo[0].path,
-    signature: downloadData.signature
-  })
 
   connection.end()
   return jsonResponse({
