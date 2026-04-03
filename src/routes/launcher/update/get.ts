@@ -27,7 +27,7 @@ export const handler = async (context: Context) => {
   if (versionsData.length != 1) return
 
   const downloadData = JSON.parse(versionsData[0].downloadData)[
-    target
+    (target.split('-')[0] == 'linux' ? target + '-' + arch : target)
       .replace('windows', 'win')
       .replace('darwin', 'macos')
       .replace('x86_64', 'x64')
