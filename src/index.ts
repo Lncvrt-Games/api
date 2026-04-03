@@ -19,7 +19,6 @@ import { handler as launcherLatestHandler } from './routes/launcher/latest/get'
 import { handler as launcherUpdateHandler } from './routes/launcher/update/get'
 import { handler as launcherDownloadHandler } from './routes/launcher/download/get'
 import { handler as launcherLoaderLatestHandler } from './routes/launcher/loader/latest/get'
-import { handler as launcherLoaderUpdateDataHandler } from './routes/launcher/loader/update-data/get'
 
 import { handler as accountLoginPostHandler } from './routes/account/login/post'
 import { handler as accountRegisterPostHandler } from './routes/account/register/post'
@@ -1058,31 +1057,6 @@ app.get('/launcher/loader/latest', launcherLoaderLatestHandler, {
     )
   })
 })
-app.get(
-  '/launcher/loader/update-data',
-  context => launcherLoaderUpdateDataHandler(context),
-  {
-    detail: {
-      description:
-        'The endpoint for getting Launcher Update data for when a new Update is released. It will be send & read by the updater.\n\nNote: if going to use the params, both must be provided at the same time.',
-      tags: ['Launcher']
-    },
-    query: t.Object({
-      platform: t.Optional(
-        t.String({ examples: ['windows', 'macos', 'linux'] })
-      ),
-      arch: t.Optional(t.String({ examples: ['x86_64', 'aarch64'] }))
-    }),
-    headers: t.Object({
-      'x-forwarded-for': t.Optional(
-        t.String({
-          description:
-            'Ignore this header. It cannot be set or overridden and is required for endpoints to work properly'
-        })
-      )
-    })
-  }
-)
 app.post('/account/login', context => accountLoginPostHandler(context), {
   detail: {
     description:

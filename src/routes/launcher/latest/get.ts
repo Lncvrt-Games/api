@@ -1,5 +1,5 @@
-import { launcherUpdates } from '../../../lib/tables'
-import { desc, eq } from 'drizzle-orm'
+import { v2LauncherUpdates } from '../../../lib/tables'
+import { desc } from 'drizzle-orm'
 import {
   generateSignature,
   getDatabaseConnection,
@@ -14,19 +14,18 @@ export const handler = async () => {
 
   const version = await db
     .select({
-      id: launcherUpdates.id
+      version: v2LauncherUpdates.version
     })
-    .from(launcherUpdates)
-    .where(eq(launcherUpdates.hidden, false))
-    .orderBy(desc(launcherUpdates.place))
+    .from(v2LauncherUpdates)
+    .orderBy(desc(v2LauncherUpdates.id))
     .limit(1)
 
   connection.end()
 
-  return new Response(version[0].id, {
+  return new Response(version[0].version, {
     headers: {
       'Content-Type': 'text/plain',
-      'X-Signature': generateSignature(version[0].id)
+      'X-Signature': generateSignature(version[0].version)
     }
   })
 }
