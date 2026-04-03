@@ -16,6 +16,7 @@ import { handler as canLoadClientHandler } from './routes/can-load-client'
 import { handler as launcherModsGetHandler } from './routes/launcher/mods/get'
 import { handler as launcherVersionsHandler } from './routes/launcher/versions/get'
 import { handler as launcherLatestHandler } from './routes/launcher/latest/get'
+import { handler as launcherUpdateHandler } from './routes/launcher/update/get'
 import { handler as launcherDownloadHandler } from './routes/launcher/download/get'
 import { handler as launcherLoaderLatestHandler } from './routes/launcher/loader/latest/get'
 import { handler as launcherLoaderUpdateDataHandler } from './routes/launcher/loader/update-data/get'
@@ -1003,6 +1004,24 @@ app.get('/launcher/latest', launcherLatestHandler, {
     description: 'The endpoint for getting the latest launcher version.',
     tags: ['Launcher']
   },
+  headers: t.Object({
+    'x-forwarded-for': t.Optional(
+      t.String({
+        hide: true
+      })
+    )
+  })
+})
+app.get('/launcher/update', launcherUpdateHandler, {
+  detail: {
+    description: "The endpoint for getting the launcher's update data.",
+    tags: ['Launcher']
+  },
+  query: t.Object({
+    target: t.String(),
+    arch: t.String(),
+    currentVersion: t.String()
+  }),
   headers: t.Object({
     'x-forwarded-for': t.Optional(
       t.String({

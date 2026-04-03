@@ -6,6 +6,7 @@ import {
   longtext,
   mysqlTable,
   text,
+  timestamp,
   tinyint,
   varchar
 } from 'drizzle-orm/mysql-core'
@@ -124,6 +125,14 @@ export const modVersions = mysqlTable('modversions', {
   releaseDate: bigint('releaseDate', { mode: 'number' }).notNull(),
   changelog: text('changelog'),
   hidden: boolean('hidden').default(false).notNull()
+})
+
+export const v2LauncherUpdates = mysqlTable('v2launcherupdates', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement().notNull(),
+  version: varchar('version', { length: 32 }).notNull(),
+  notes: text('notes').notNull(),
+  releaseDate: timestamp('release_date').notNull(),
+  downloadData: text('download_data').notNull()
 })
 
 // berrydashdatabase
