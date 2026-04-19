@@ -1018,7 +1018,7 @@ app.get('/launcher/update', launcherUpdateHandler, {
   },
   query: t.Object({
     target: t.String(),
-    arch: t.String(),
+    arch: t.Optional(t.String()),
     currentVersion: t.String()
   }),
   headers: t.Object({

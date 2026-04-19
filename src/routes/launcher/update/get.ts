@@ -9,7 +9,7 @@ export const handler = async (context: Context) => {
   const { connection, db } = dbResult
 
   const target = context.query.target
-  const arch = context.query.arch
+  const arch = context.query.arch ?? undefined
   // const currentVersion = context.query.currentVersion
 
   const versionsData = await db
@@ -27,13 +27,12 @@ export const handler = async (context: Context) => {
   if (versionsData.length != 1) return
 
   const downloadData = JSON.parse(versionsData[0].downloadData)[
-    (target.split('-')[0] == 'linux' ? target + '-' + arch : target)
+    (target.split('-')[0] == 'linux' && arch ? target + '-' + arch : target)
       .replace('windows', 'win')
       .replace('darwin', 'macos')
       .replace('x86_64', 'x64')
-      .replace('i686', 'x86')
       .replace('aarch64', 'arm64')
-      .replace('armv7', 'arm32')
+      .replace('fedora', 'redhat')
   ]
 
   if (!downloadData) return
