@@ -25,24 +25,6 @@ export const users = mysqlTable('users', {
   leaderboardsBanned: boolean('leaderboards_banned').default(false).notNull()
 })
 
-export const launcherUpdates = mysqlTable('launcherupdates', {
-  id: varchar('id', { length: 24 }).primaryKey().notNull(),
-  releaseDate: bigint('releaseDate', { mode: 'number' }).notNull(),
-  downloadUrls: text('downloadUrls').notNull(),
-  platforms: text('platforms').notNull(),
-  executables: text('executables').notNull(),
-  hidden: boolean('hidden').default(false).notNull(),
-  place: bigint('place', { mode: 'number' }).default(0).notNull(),
-  sha512sums: text('sha512sums').default('[]').notNull()
-})
-
-export const loaderUpdates = mysqlTable('loaderupdates', {
-  id: varchar('id', { length: 24 }).primaryKey().notNull(),
-  releaseDate: bigint('releaseDate', { mode: 'number' }).notNull(),
-  hidden: boolean('hidden').default(false).notNull(),
-  place: bigint('place', { mode: 'number' }).default(0).notNull()
-})
-
 export const games = mysqlTable('games', {
   id: bigint('id', { mode: 'number' }).primaryKey().autoincrement().notNull(),
   name: text('name').notNull(),
@@ -127,7 +109,7 @@ export const modVersions = mysqlTable('modversions', {
   hidden: boolean('hidden').default(false).notNull()
 })
 
-export const v2LauncherUpdates = mysqlTable('v2launcherupdates', {
+export const launcherUpdates = mysqlTable('launcherupdates', {
   id: bigint('id', { mode: 'number' }).primaryKey().autoincrement().notNull(),
   version: varchar('version', { length: 32 }).notNull(),
   notes: text('notes').notNull(),

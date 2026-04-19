@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Apr 03, 2026 at 12:13 AM
+-- Generation Time: Apr 19, 2026 at 10:03 PM
 -- Server version: 10.11.14-MariaDB-0ubuntu0.24.04.1
 -- PHP Version: 8.3.30
 
@@ -58,13 +58,11 @@ CREATE TABLE `games` (
 --
 
 CREATE TABLE `launcherupdates` (
-  `id` varchar(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
-  `releaseDate` bigint(20) NOT NULL,
-  `downloadUrls` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
-  `platforms` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
-  `hidden` tinyint(1) NOT NULL DEFAULT 1,
-  `place` bigint(20) NOT NULL DEFAULT 0,
-  `sha512sums` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '[]'
+  `id` bigint(20) NOT NULL,
+  `version` varchar(32) NOT NULL,
+  `notes` text NOT NULL,
+  `release_date` timestamp NOT NULL,
+  `download_data` text NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED;
 
 -- --------------------------------------------------------
@@ -88,19 +86,6 @@ CREATE TABLE `launcherversionmanifest` (
   `category` int(11) NOT NULL DEFAULT -1,
   `lastRevision` bigint(20) NOT NULL DEFAULT 0,
   `downloadCount` bigint(20) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `loaderupdates`
---
-
-CREATE TABLE `loaderupdates` (
-  `id` varchar(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
-  `releaseDate` bigint(20) NOT NULL,
-  `hidden` tinyint(1) NOT NULL DEFAULT 1,
-  `place` bigint(20) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED;
 
 -- --------------------------------------------------------
@@ -170,20 +155,6 @@ CREATE TABLE `users` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `v2launcherupdates`
---
-
-CREATE TABLE `v2launcherupdates` (
-  `id` bigint(20) NOT NULL,
-  `version` varchar(32) NOT NULL,
-  `notes` text NOT NULL,
-  `release_date` timestamp NOT NULL,
-  `download_data` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED;
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `verifycodes`
 --
 
@@ -225,12 +196,6 @@ ALTER TABLE `launcherversionmanifest`
   ADD KEY `fk_game` (`game`);
 
 --
--- Indexes for table `loaderupdates`
---
-ALTER TABLE `loaderupdates`
-  ADD PRIMARY KEY (`id`);
-
---
 -- Indexes for table `mods`
 --
 ALTER TABLE `mods`
@@ -256,12 +221,6 @@ ALTER TABLE `users`
   ADD PRIMARY KEY (`id`);
 
 --
--- Indexes for table `v2launcherupdates`
---
-ALTER TABLE `v2launcherupdates`
-  ADD PRIMARY KEY (`id`);
-
---
 -- Indexes for table `verifycodes`
 --
 ALTER TABLE `verifycodes`
@@ -284,6 +243,12 @@ ALTER TABLE `games`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `launcherupdates`
+--
+ALTER TABLE `launcherupdates`
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `mods`
 --
 ALTER TABLE `mods`
@@ -300,12 +265,6 @@ ALTER TABLE `resetcodes`
 --
 ALTER TABLE `users`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `v2launcherupdates`
---
-ALTER TABLE `v2launcherupdates`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `verifycodes`

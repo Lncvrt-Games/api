@@ -1,4 +1,4 @@
-import { files, v2LauncherUpdates } from '../../../lib/tables'
+import { files, launcherUpdates } from '../../../lib/tables'
 import { desc, eq } from 'drizzle-orm'
 import { getDatabaseConnection, jsonResponse } from '../../../lib/util'
 import { Context } from 'elysia'
@@ -14,13 +14,13 @@ export const handler = async (context: Context) => {
 
   const versionsData = await db
     .select({
-      version: v2LauncherUpdates.version,
-      notes: v2LauncherUpdates.notes,
-      releaseDate: v2LauncherUpdates.releaseDate,
-      downloadData: v2LauncherUpdates.downloadData
+      version: launcherUpdates.version,
+      notes: launcherUpdates.notes,
+      releaseDate: launcherUpdates.releaseDate,
+      downloadData: launcherUpdates.downloadData
     })
-    .from(v2LauncherUpdates)
-    .orderBy(desc(v2LauncherUpdates.id))
+    .from(launcherUpdates)
+    .orderBy(desc(launcherUpdates.id))
     .limit(1)
     .execute()
 

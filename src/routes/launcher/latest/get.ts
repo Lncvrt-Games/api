@@ -1,4 +1,4 @@
-import { v2LauncherUpdates } from '../../../lib/tables'
+import { launcherUpdates } from '../../../lib/tables'
 import { desc } from 'drizzle-orm'
 import {
   generateSignature,
@@ -14,10 +14,10 @@ export const handler = async () => {
 
   const version = await db
     .select({
-      version: v2LauncherUpdates.version
+      version: launcherUpdates.version
     })
-    .from(v2LauncherUpdates)
-    .orderBy(desc(v2LauncherUpdates.id))
+    .from(launcherUpdates)
+    .orderBy(desc(launcherUpdates.id))
     .limit(1)
 
   connection.end()
