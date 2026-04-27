@@ -963,8 +963,6 @@ app.get('/launcher/mods', context => launcherModsGetHandler(context), {
     tags: ['Launcher']
   },
   query: t.Object({
-    platform: t.String({ examples: ['windows', 'macos', 'linux'] }),
-    arch: t.String({ examples: ['x86', 'x64', 'arm64'] }),
     version: t.String()
   }),
   headers: t.Object({
@@ -972,7 +970,8 @@ app.get('/launcher/mods', context => launcherModsGetHandler(context), {
       t.String({
         hide: true
       })
-    )
+    ),
+    clientplatform: t.String()
   })
 })
 app.get('/launcher/versions', context => launcherVersionsHandler(context), {
@@ -981,21 +980,13 @@ app.get('/launcher/versions', context => launcherVersionsHandler(context), {
       'The endpoint for getting the launcher manifest.\n\nNote: if going to use the params, both must be provided at the same time.',
     tags: ['Launcher']
   },
-  query: t.Object({
-    platform: t.Optional(t.String({ examples: ['windows', 'macos', 'linux'] })),
-    arch: t.Optional(t.String({ examples: ['x86', 'x64', 'arm64'] })),
-    game: t.Optional(
-      t.String({
-        description: "Adding this will make it only show a Game ID's versions"
-      })
-    )
-  }),
   headers: t.Object({
     'x-forwarded-for': t.Optional(
       t.String({
         hide: true
       })
-    )
+    ),
+    clientplatform: t.Optional(t.String())
   })
 })
 app.get('/launcher/latest', launcherLatestHandler, {
