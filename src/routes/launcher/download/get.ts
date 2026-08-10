@@ -41,7 +41,7 @@ export const handler = async (context: Context) => {
       url:
         result[0].host == 1
           ? 'https://github.com/' + result[0].path
-          : 'https://games-r2.lncvrt.xyz/' + result[0].path,
+          : 'https://archive.org/download/lncvrt-games-archive/' + result[0].path,
       hash: result[0].hash
     }
   })
