@@ -8,7 +8,7 @@ import {
 import isEmail from 'validator/lib/isEmail'
 import { berryDashUserData, users } from '../../../lib/tables'
 import bcrypt from 'bcryptjs'
-import { randomBytes } from 'crypto'
+import { randomBytes } from 'node:crypto'
 
 type Body = {
   token: string | null

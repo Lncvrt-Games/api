@@ -8,7 +8,7 @@ import { checkAuthorization } from '../../../lib/auth'
 import { users } from '../../../lib/tables'
 import { eq } from 'drizzle-orm'
 import bcrypt from 'bcryptjs'
-import { randomBytes } from 'crypto'
+import { randomBytes } from 'node:crypto'
 
 type Body = {
   newPassword: string

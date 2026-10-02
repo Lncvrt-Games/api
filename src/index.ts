@@ -7,7 +7,7 @@ import swagger from '@elysiajs/swagger'
 import { berryDashChats, berryDashUserData, users } from './lib/tables'
 import { and, desc, eq } from 'drizzle-orm'
 import { checkAuthorization } from './lib/auth'
-import { randomBytes } from 'crypto'
+import { randomBytes } from 'node:crypto'
 
 import { handler as getVerifyCodeHandler } from './routes/get-verify-code'
 

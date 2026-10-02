@@ -10,7 +10,7 @@ import { Context } from 'elysia'
 import axios from 'axios'
 import FormData from 'form-data'
 import nodemailer from 'nodemailer'
-import { createHash, createPrivateKey, sign } from 'crypto'
+import { createHash, createPrivateKey, sign } from 'node:crypto'
 import { and, eq, sql } from 'drizzle-orm'
 import { verifyCodes } from './tables'
 

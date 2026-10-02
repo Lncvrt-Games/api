@@ -5,7 +5,7 @@ import {
   jsonResponse,
   validateTurnstile
 } from '../lib/util'
-import { randomBytes } from 'crypto'
+import { randomBytes } from 'node:crypto'
 import { verifyCodes } from '../lib/tables'
 import { and, desc, eq, sql } from 'drizzle-orm'
 

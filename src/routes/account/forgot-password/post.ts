@@ -9,7 +9,7 @@ import {
 import { resetCodes, users } from '../../../lib/tables'
 import { and, desc, eq, sql } from 'drizzle-orm'
 import isEmail from 'validator/lib/isEmail'
-import { randomBytes } from 'crypto'
+import { randomBytes } from 'node:crypto'
 
 type Body = {
   token: string | null
