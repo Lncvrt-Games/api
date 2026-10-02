@@ -9,6 +9,11 @@ export const handler = async (context: Context) => {
     return jsonResponse({ error: 'Failed to connect to database' }, 500)
   const { connection, db } = dbResult
 
+  const authorization =
+    context.headers.authorization?.trim() == '' ||
+    context.headers.authorization == null
+      ? null
+      : context.headers.authorization
   const clientplatform = context.headers.clientplatform
   const platform = clientplatform?.split('-')[0]
   const arch = clientplatform?.split('-')[1]

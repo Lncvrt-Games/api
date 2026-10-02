@@ -179,11 +179,11 @@ setInterval(async () => {
 
 app.ws('/ws', {
   maxPayloadLength: 10 * 1024 * 1024,
-  open (ws) {
+  open(ws) {
     clients.add(ws)
     // console.log(ws.id, 'connected')
   },
-  async message (ws, message: any) {
+  async message(ws, message: any) {
     console.log('received:', message, 'from', ws.id)
     if (message == 'ping') ws.send('ping')
     if (message.type) {
@@ -903,7 +903,7 @@ app.ws('/ws', {
       }
     }
   },
-  async close (ws) {
+  async close(ws) {
     clients.forEach(client => {
       if (client.id === ws.id) clients.delete(client)
     })
@@ -986,7 +986,8 @@ app.get('/launcher/versions', context => launcherVersionsHandler(context), {
         hide: true
       })
     ),
-    clientplatform: t.Optional(t.String())
+    clientplatform: t.Optional(t.String()),
+    authorization: t.Optional(t.String())
   })
 })
 app.get('/launcher/latest', launcherLatestHandler, {

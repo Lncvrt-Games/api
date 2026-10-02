@@ -41,19 +41,19 @@ export const getDatabaseConnection = (type: number) => {
   const env =
     type === 0
       ? {
-          host: process.env.DB_HOST ?? 'localhost',
-          port: Number(process.env.DB_PORT) || 3306,
-          user: process.env.GAMES_DB_USER ?? '',
-          pass: process.env.GAMES_DB_PASS ?? '',
-          name: process.env.GAMES_DB_NAME ?? ''
-        }
+        host: process.env.DB_HOST ?? 'localhost',
+        port: Number(process.env.DB_PORT) || 3306,
+        user: process.env.GAMES_DB_USER ?? '',
+        pass: process.env.GAMES_DB_PASS ?? '',
+        name: process.env.GAMES_DB_NAME ?? ''
+      }
       : {
-          host: process.env.DB_HOST ?? 'localhost',
-          port: Number(process.env.DB_PORT) || 3306,
-          user: process.env.BERRYDASH_DB_USER ?? '',
-          pass: process.env.BERRYDASH_DB_PASS ?? '',
-          name: process.env.BERRYDASH_DB_NAME ?? ''
-        }
+        host: process.env.DB_HOST ?? 'localhost',
+        port: Number(process.env.DB_PORT) || 3306,
+        user: process.env.BERRYDASH_DB_USER ?? '',
+        pass: process.env.BERRYDASH_DB_PASS ?? '',
+        name: process.env.BERRYDASH_DB_NAME ?? ''
+      }
 
   const connection = mysql.createConnection({
     host: env.host,
