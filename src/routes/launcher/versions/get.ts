@@ -9,9 +9,14 @@ export const handler = async (context: Context) => {
     return jsonResponse({ error: "Failed to connect to database" }, 500);
   const { connection, db } = dbResult;
 
-  const platform = context.query.platform;
-  const arch = context.query.arch;
-  const game = context.query.game;
+  const authorization =
+    context.headers.authorization?.trim() == "" ||
+    context.headers.authorization == null
+      ? null
+      : context.headers.authorization;
+  const clientplatform = context.headers.clientplatform;
+  const platform = clientplatform?.split("-")[0];
+  const arch = clientplatform?.split("-")[1];
 
   let showAll = false;
   if (!platform || !arch) showAll = true;
@@ -100,14 +105,7 @@ export const handler = async (context: Context) => {
       lastRevision: launcherVersionManifest.lastRevision,
     })
     .from(launcherVersionManifest)
-    .where(
-      game != null
-        ? and(
-            eq(launcherVersionManifest.game, Number(game)),
-            eq(launcherVersionManifest.hidden, false),
-          )
-        : eq(launcherVersionManifest.hidden, false),
-    )
+    .where(eq(launcherVersionManifest.hidden, false))
     .orderBy(
       asc(launcherVersionManifest.game),
       desc(launcherVersionManifest.place),
@@ -167,15 +165,13 @@ export const handler = async (context: Context) => {
       return v.download !== undefined;
     });
 
-  if (!game) {
-    const gamesListRaw = await db.select().from(games).execute();
-    const gamesList = gamesListRaw.map((v) => ({
-      ...v,
-      categoryNames: JSON.parse(v.categoryNames),
-    }));
+  const gamesListRaw = await db.select().from(games).execute();
+  const gamesList = gamesListRaw.map((v) => ({
+    ...v,
+    categoryNames: JSON.parse(v.categoryNames),
+  }));
 
-    connection.end();
+  connection.end();
 
-    return jsonResponse({ versions: versions, games: gamesList });
-  } else return jsonResponse(versions);
+  return jsonResponse({ versions: versions, games: gamesList });
 };
