@@ -2,6 +2,7 @@ import { Context } from "elysia";
 import { files, launcherVersionManifest, mods } from "../../../lib/tables";
 import { getDatabaseConnection, jsonResponse } from "../../../lib/util";
 import { eq, sql } from "drizzle-orm";
+import path from "node:path";
 
 export const handler = async (context: Context) => {
   const dbResult = getDatabaseConnection(0);
@@ -41,9 +42,9 @@ export const handler = async (context: Context) => {
       url:
         result[0].host == 1
           ? "https://github.com/" + result[0].path
-          : "https://archive.org/download/lncvrt-games-archive/" +
-            result[0].path,
+          : `https://github.com/Lncvrt/lncvrt-games-artifacts/releases/download/${result[0].hash}/${result[0].hash}${path.extname(result[0].path)}`,
       hash: result[0].hash,
+      fileName: path.basename(result[0].path),
     },
   });
 };
