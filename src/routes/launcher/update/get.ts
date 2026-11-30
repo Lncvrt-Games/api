@@ -2,6 +2,7 @@ import { files, launcherUpdates } from "../../../lib/tables";
 import { desc, eq } from "drizzle-orm";
 import { getDatabaseConnection, jsonResponse } from "../../../lib/util";
 import { Context } from "elysia";
+import path from "node:path";
 
 export const handler = async (context: Context) => {
   const dbResult = getDatabaseConnection(0);
@@ -38,7 +39,7 @@ export const handler = async (context: Context) => {
   if (!downloadData) return;
 
   const fileInfo = await db
-    .select({ path: files.path })
+    .select({ path: files.path, hash: files.hash })
     .from(files)
     .where(eq(files.id, downloadData.download));
 
@@ -49,8 +50,7 @@ export const handler = async (context: Context) => {
     version: versionsData[0].version,
     notes: versionsData[0].notes,
     pub_date: versionsData[0].releaseDate,
-    url:
-      "https://archive.org/download/lncvrt-games-archive/" + fileInfo[0].path,
+    url: `https://github.com/Lncvrt/lncvrt-games-artifacts/releases/download/${fileInfo[0].hash}/${fileInfo[0].hash}${path.extname(fileInfo[0].path)}`,
     signature: downloadData.signature,
   });
 };
