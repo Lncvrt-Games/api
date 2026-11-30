@@ -1043,7 +1043,8 @@ app.get("/launcher/update", launcherUpdateHandler, {
 });
 app.get("/launcher/download", (context) => launcherDownloadHandler(context), {
   detail: {
-    description: "The endpoint for getting download data",
+    description:
+      "The endpoint for getting download data\n\nMust have either `downloadId` or `downloadPath` provided.",
     tags: ["Launcher"],
   },
   query: t.Object({
@@ -1052,7 +1053,8 @@ app.get("/launcher/download", (context) => launcherDownloadHandler(context), {
     redirect: t.Optional(
       t.String({ description: "If any value is set, it will redirect" }),
     ),
-    downloadId: t.String(),
+    downloadId: t.Optional(t.String()),
+    downloadPath: t.Optional(t.String()),
   }),
   headers: t.Object({
     "x-forwarded-for": t.Optional(

@@ -11,16 +11,40 @@ export const handler = async (context: Context) => {
 
   const versionId = context.query.versionId;
   const modId = context.query.modId;
-  const downloadId = Number(context.query.downloadId);
+  const downloadId = context.query.downloadId
+    ? Number(context.query.downloadId)
+    : undefined;
+  const downloadPath = context.query.downloadPath;
+
+  if (!downloadId && !downloadPath) {
+    connection.end();
+    return jsonResponse(
+      {
+        success: false,
+        data: null,
+        message: "Must provide a downloadId or downloadPath.",
+      },
+      400,
+    );
+  }
 
   const result = await db
     .select({ path: files.path, hash: files.hash, host: files.host })
     .from(files)
-    .where(eq(files.id, downloadId))
+    .where(eq(downloadId ? files.id : files.path, downloadId ?? downloadPath))
     .execute();
 
-  if (result.length != 1)
-    return jsonResponse({ success: false, data: null }, 400);
+  if (result.length != 1) {
+    connection.end();
+    return jsonResponse(
+      {
+        success: false,
+        data: null,
+        message: "Failed to find file based on " + (downloadId ? "ID" : "Path"),
+      },
+      400,
+    );
+  }
 
   if (versionId)
     await db
@@ -50,6 +74,7 @@ export const handler = async (context: Context) => {
         hash: result[0].hash,
         fileName: path.basename(result[0].path),
       },
+      message: null,
     });
   }
 };
