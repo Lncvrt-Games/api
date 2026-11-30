@@ -1,29 +1,29 @@
-import { launcherVersionManifest } from '../../../lib/tables'
-import { and, desc, eq } from 'drizzle-orm'
-import { getDatabaseConnection, jsonResponse } from '../../../lib/util'
+import { launcherVersionManifest } from "../../../lib/tables";
+import { and, desc, eq } from "drizzle-orm";
+import { getDatabaseConnection, jsonResponse } from "../../../lib/util";
 
 export const handler = async () => {
-  const dbResult = getDatabaseConnection(0)
+  const dbResult = getDatabaseConnection(0);
   if (!dbResult)
-    return jsonResponse({ error: 'Failed to connect to database' }, 500)
-  const { connection, db } = dbResult
+    return jsonResponse({ error: "Failed to connect to database" }, 500);
+  const { connection, db } = dbResult;
 
   const version = await db
     .select({
-      versionName: launcherVersionManifest.versionName
+      versionName: launcherVersionManifest.versionName,
     })
     .from(launcherVersionManifest)
     .where(
       and(
         eq(launcherVersionManifest.hidden, false),
-        eq(launcherVersionManifest.game, 1)
-      )
+        eq(launcherVersionManifest.game, 1),
+      ),
     )
     .orderBy(desc(launcherVersionManifest.place))
     .limit(1)
-    .execute()
+    .execute();
 
-  connection.end()
+  connection.end();
 
-  return version[0] ? version[0].versionName : '-1'
-}
+  return version[0] ? version[0].versionName : "-1";
+};

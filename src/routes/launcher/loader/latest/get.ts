@@ -1,3 +1,3 @@
 export const handler = async () => {
-  return '-1'
-}
+  return "-1";
+};
