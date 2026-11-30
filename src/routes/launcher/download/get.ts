@@ -1,4 +1,4 @@
-import { Context } from "elysia";
+import { Context, redirect } from "elysia";
 import { files, launcherVersionManifest, mods } from "../../../lib/tables";
 import { getDatabaseConnection, jsonResponse } from "../../../lib/util";
 import { eq, sql } from "drizzle-orm";
@@ -36,15 +36,20 @@ export const handler = async (context: Context) => {
 
   connection.end();
 
-  return jsonResponse({
-    success: true,
-    data: {
-      url:
-        result[0].host == 1
-          ? "https://github.com/" + result[0].path
-          : `https://github.com/Lncvrt/lncvrt-games-artifacts/releases/download/${result[0].hash}/${result[0].hash}${path.extname(result[0].path)}`,
-      hash: result[0].hash,
-      fileName: path.basename(result[0].path),
-    },
-  });
+  const url =
+    result[0].host == 1
+      ? "https://github.com/" + result[0].path
+      : `https://github.com/Lncvrt/lncvrt-games-artifacts/releases/download/${result[0].hash}/${result[0].hash}${path.extname(result[0].path)}`;
+  if (context.query.redirect) {
+    return redirect(url);
+  } else {
+    return jsonResponse({
+      success: true,
+      data: {
+        url,
+        hash: result[0].hash,
+        fileName: path.basename(result[0].path),
+      },
+    });
+  }
 };

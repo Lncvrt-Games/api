@@ -1046,6 +1046,9 @@ app.get("/launcher/download", (context) => launcherDownloadHandler(context), {
   query: t.Object({
     versionId: t.Optional(t.String({ hide: true })),
     modId: t.Optional(t.String({ hide: true })),
+    redirect: t.Optional(
+      t.String({ description: "If any value is set, it will redirect" }),
+    ),
     downloadId: t.String(),
   }),
   headers: t.Object({
