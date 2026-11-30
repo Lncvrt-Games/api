@@ -96,6 +96,9 @@ const app = new Elysia({
           version: "1.0.0",
         },
       },
+      scalarConfig: {
+        layout: "classic",
+      },
     }),
   );
 
