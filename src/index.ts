@@ -53,6 +53,8 @@ import { handler as berryDashSplashTextPostHandler } from "./routes/berrydash/sp
 
 import { handler as berryDashRenderIconGetHandler } from "./routes/berrydash/render-icon/get";
 
+import { handler as geometryRaysChatroomGetHandler } from "./routes/geometry-rays/chatroom/get";
+
 dotenv.config({ quiet: true });
 
 const intNotStr = (name: string) => {
@@ -1789,6 +1791,16 @@ app.all(
         }),
       ),
     }),
+  },
+);
+app.get(
+  "/geometry-rays/chatroom",
+  (context) => geometryRaysChatroomGetHandler(context),
+  {
+    detail: {
+      description: "The endpoint to get Geometry Rays chatroom messages",
+      tags: ["Geometry Rays", "Chatroom"],
+    },
   },
 );
 
