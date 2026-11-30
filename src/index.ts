@@ -1,4 +1,4 @@
-import { Elysia, redirect, t } from 'elysia'
+import { Elysia, t } from 'elysia'
 import { cors } from '@elysiajs/cors'
 import { ElysiaWS } from 'elysia/dist/ws'
 import { getDatabaseConnection, jsonResponse } from './lib/util'
@@ -7,7 +7,7 @@ import swagger from '@elysiajs/swagger'
 import { berryDashChats, berryDashUserData, users } from './lib/tables'
 import { and, desc, eq } from 'drizzle-orm'
 import { checkAuthorization } from './lib/auth'
-import { randomBytes } from 'crypto'
+import { randomBytes } from 'node:crypto'
 
 import { handler as getVerifyCodeHandler } from './routes/get-verify-code'
 
@@ -32,7 +32,6 @@ import { handler as berryDashLatestVersionGetHandler } from './routes/berrydash/
 
 import { handler as berrydashLeaderboardGetHandler } from './routes/berrydash/leaderboard/get'
 
-import { handler as berrydashProfileGetHandler } from './routes/berrydash/profile/get'
 import { handler as berrydashProfilePostsDeleteHandler } from './routes/berrydash/profile/posts/delete'
 import { handler as berrydashProfilePostsGetHandler } from './routes/berrydash/profile/posts/get'
 import { handler as berrydashProfilePostsPostHandler } from './routes/berrydash/profile/posts/post'
@@ -179,11 +178,11 @@ setInterval(async () => {
 
 app.ws('/ws', {
   maxPayloadLength: 10 * 1024 * 1024,
-  open (ws) {
+  open(ws) {
     clients.add(ws)
     // console.log(ws.id, 'connected')
   },
-  async message (ws, message: any) {
+  async message(ws, message: any) {
     console.log('received:', message, 'from', ws.id)
     if (message == 'ping') ws.send('ping')
     if (message.type) {
@@ -903,7 +902,7 @@ app.ws('/ws', {
       }
     }
   },
-  async close (ws) {
+  async close(ws) {
     clients.forEach(client => {
       if (client.id === ws.id) clients.delete(client)
     })
@@ -1030,6 +1029,10 @@ app.get('/launcher/update', launcherUpdateHandler, {
   })
 })
 app.get('/launcher/download', context => launcherDownloadHandler(context), {
+  detail: {
+    description: "The endpoint for getting download data",
+    tags: ['Launcher']
+  },
   query: t.Object({
     versionId: t.Optional(t.String({ hide: true })),
     modId: t.Optional(t.String({ hide: true })),

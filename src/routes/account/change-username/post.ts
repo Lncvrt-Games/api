@@ -7,7 +7,7 @@ import {
 import { checkAuthorization } from '../../../lib/auth'
 import { users } from '../../../lib/tables'
 import { eq } from 'drizzle-orm'
-import { randomBytes } from 'crypto'
+import { randomBytes } from 'node:crypto'
 
 type Body = {
   newUsername: string

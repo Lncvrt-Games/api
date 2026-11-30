@@ -7,24 +7,23 @@
     "build": "rm -rf dist; bun build src/index.ts --target=bun --outdir=dist"
   },
   "dependencies": {
-    "@elysiajs/cors": "1.4.1",
+    "@elysiajs/cors": "1.4.3",
     "@elysiajs/swagger": "1.3.1",
-    "axios": "1.15.1",
+    "axios": "1.21.1",
     "bcryptjs": "3.0.3",
-    "crypto": "1.0.1",
-    "dotenv": "17.4.2",
-    "drizzle-orm": "0.45.2",
-    "elysia": "1.4.28",
-    "image-size": "2.0.2",
-    "mysql2": "3.22.1",
-    "nodemailer": "8.0.5",
-    "sharp": "0.34.5",
+    "dotenv": "18.0.10",
+    "drizzle-orm": "0.45.4",
+    "elysia": "1.4.32",
+    "image-size": "2.2.0",
+    "mysql2": "3.25.0",
+    "nodemailer": "10.6.1",
+    "sharp": "0.35.6",
     "validator": "13.15.35"
   },
   "devDependencies": {
-    "@types/nodemailer": "8.0.0",
-    "@types/validator": "13.15.10",
-    "bun-types": "1.3.12"
+    "@types/nodemailer": "8.0.2",
+    "@types/validator": "13.15.11",
+    "bun-types": "1.4.5"
   },
   "module": "src/index.js"
 }
