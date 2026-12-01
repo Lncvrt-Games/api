@@ -374,6 +374,19 @@ app.ws("/ws", {
           return;
         }
 
+        if (multiplayerClients.find((p) => p.UserID == userId)) {
+          connection0.end();
+          connection1.end();
+          ws.send({
+            type: "multiplayer_join_response",
+            accepted: false,
+            denyReason: "You are already playing on the multiplayer server!",
+            id: null,
+            players: null,
+          });
+          return;
+        }
+
         const currentUserData = await db1
           .select({
             saveData: berryDashUserData.saveData,
