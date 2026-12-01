@@ -137,6 +137,10 @@ const clients = new Set<ElysiaWS>();
 let clientInfo: ClientInfoData[] = [];
 let multiplayerClients: MultiplayerClient[] = [];
 let multiplayerBerries: MultiplayerBerry[] = [];
+let multiplayerData = {
+  score: 0,
+  attempts: 0,
+};
 
 setInterval(async () => {
   if (multiplayerClients.length == 0) return;
@@ -189,7 +193,30 @@ app.ws("/ws", {
     console.log("received:", message, "from", ws.id);
     if (message == "ping") ws.send("ping");
     if (message.type) {
-      if (message.type == "multiplayer_player_unpause") {
+      if (
+        message.type == "multiplayer_berry_collect" &&
+        message.id !== undefined
+      ) {
+        const multiplayerInfo = multiplayerClients.find(
+          (client) => client.Id == ws.id,
+        );
+        if (!multiplayerInfo) return;
+        const index = multiplayerClients.findIndex(
+          (client) => client.Id == ws.id,
+        );
+        if (index === -1) return;
+        for (const multiplayerClientInfo of multiplayerClients) {
+          if (ws.id == multiplayerClientInfo.Id) continue;
+          const client = Array.from(clients).find(
+            (client) => client.id === multiplayerClientInfo.Id,
+          );
+          if (!client) continue;
+          client.send({
+            type: "multiplayer_berry_collect",
+            id: message.id,
+          });
+        }
+      } else if (message.type == "multiplayer_player_unpause") {
         const multiplayerInfo = multiplayerClients.find(
           (client) => client.Id == ws.id,
         );
@@ -434,6 +461,10 @@ app.ws("/ws", {
             username: playerInfo[0].username,
             admin: playerInfo[0].admin,
             timestamp: marketplaceInfo.JoinTimestamp,
+            posX: marketplaceInfo.PosX,
+            posY: marketplaceInfo.PosY,
+            flipped: marketplaceInfo.Flipped,
+            paused: marketplaceInfo.Paused,
             iconData: {
               icon: playerIcon,
               overlay: playerOverlay,
@@ -466,6 +497,8 @@ app.ws("/ws", {
           accepted: true,
           denyReason: null,
           players,
+          multiplayerBerries,
+          multiplayerData,
         });
 
         for (const existingClient of multiplayerClients) {
@@ -482,6 +515,10 @@ app.ws("/ws", {
             username: userResult[0].username,
             admin: userResult[0].admin,
             timestamp: time,
+            posX: 0,
+            posY: -1,
+            flipped: false,
+            paused: false,
             iconData: {
               icon: currentIcon,
               overlay: currentOverlay,
