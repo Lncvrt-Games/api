@@ -113,6 +113,7 @@ export const launcherUpdates = mysqlTable("launcherupdates", {
   id: bigint("id", { mode: "number" }).primaryKey().autoincrement().notNull(),
   version: varchar("version", { length: 32 }).notNull(),
   notes: text("notes").notNull(),
+  canSkipUpdate: boolean("can_skip_update").default(false).notNull(),
   releaseDate: timestamp("release_date").notNull(),
   downloadData: text("download_data").notNull(),
 });

@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Apr 19, 2026 at 10:03 PM
--- Server version: 10.11.14-MariaDB-0ubuntu0.24.04.1
--- PHP Version: 8.3.30
+-- Generation Time: Dec 01, 2026 at 02:44 AM
+-- Server version: 11.8.6-MariaDB-5ubuntu0.1 from Ubuntu
+-- PHP Version: 8.5.4
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -61,6 +61,7 @@ CREATE TABLE `launcherupdates` (
   `id` bigint(20) NOT NULL,
   `version` varchar(32) NOT NULL,
   `notes` text NOT NULL,
+  `can_skip_update` tinyint(1) NOT NULL DEFAULT 0,
   `release_date` timestamp NOT NULL,
   `download_data` text NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED;

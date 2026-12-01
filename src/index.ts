@@ -19,6 +19,7 @@ import { handler as launcherLatestHandler } from "./routes/launcher/latest/get";
 import { handler as launcherUpdateHandler } from "./routes/launcher/update/get";
 import { handler as launcherDownloadHandler } from "./routes/launcher/download/get";
 import { handler as launcherLoaderLatestHandler } from "./routes/launcher/loader/latest/get";
+import { handler as launcherCanSkipUpdateGetHandler } from "./routes/launcher/can-skip-update/get";
 
 import { handler as accountLoginPostHandler } from "./routes/account/login/post";
 import { handler as accountRegisterPostHandler } from "./routes/account/register/post";
@@ -1067,6 +1068,20 @@ app.get("/launcher/loader/latest", launcherLoaderLatestHandler, {
         hide: true,
       }),
     ),
+  }),
+});
+app.get("/launcher/can-skip-update", launcherCanSkipUpdateGetHandler, {
+  detail: {
+    hide: true,
+  },
+  headers: t.Object({
+    "x-forwarded-for": t.Optional(
+      t.String({
+        hide: true,
+      }),
+    ),
+    requester: t.Optional(t.String()),
+    clientversion: t.Optional(t.String()),
   }),
 });
 app.post("/account/login", (context) => accountLoginPostHandler(context), {
