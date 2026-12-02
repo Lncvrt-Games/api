@@ -61,6 +61,7 @@ import { handler as geometryRaysLevelPacksGetHandler } from "./routes/geometry-r
 import { handler as geometryRaysLevelPackGetHandler } from "./routes/geometry-rays/level-pack/get";
 import { handler as geometryRaysLatestVersionGetHandler } from "./routes/geometry-rays/latest-version/get";
 import { handler as geometryRaysLinkAccountPostHandler } from "./routes/geometry-rays/link-account/post";
+import { handler as geometryRaysUnlinkAccountPostHandler } from "./routes/geometry-rays/unlink-account/get";
 import { handler as geometryRaysChatroomUploadPostHandler } from "./routes/geometry-rays/chatroom/upload/post";
 
 dotenv.config({ quiet: true });
@@ -1971,6 +1972,27 @@ app.post(
     body: t.Object({
       username: t.String(),
       password: t.String(),
+    }),
+  },
+);
+app.get(
+  "/geometry-rays/unlink-account",
+  (context) => geometryRaysUnlinkAccountPostHandler(context),
+  {
+    detail: {
+      description:
+        "The endpoint for unlinking your geometry rays account from your lncvrt games account.",
+      tags: ["Geometry Rays", "Accounts"],
+    },
+    headers: t.Object({
+      authorization: t.String({
+        description: "This is your session token",
+      }),
+      "x-forwarded-for": t.Optional(
+        t.String({
+          hide: true,
+        }),
+      ),
     }),
   },
 );
