@@ -14,7 +14,7 @@ export const handler = async (context: Context) => {
   const data = request.data;
 
   if (!String(data).includes(";;;;;")) {
-    return jsonResponse({ error: request.data });
+    return jsonResponse({ success: false, message: request.data });
   }
 
   const level_download_result_parts = data.split(";;;;;");

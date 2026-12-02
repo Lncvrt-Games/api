@@ -9,7 +9,10 @@ import {
 export const handler = async () => {
   const dbResult = getDatabaseConnection(0);
   if (!dbResult)
-    return jsonResponse({ error: "Failed to connect to database" }, 500);
+    return jsonResponse(
+      { success: false, message: "Failed to connect to database" },
+      500,
+    );
   const { connection, db } = dbResult;
 
   const version = await db

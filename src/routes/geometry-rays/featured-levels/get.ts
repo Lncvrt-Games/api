@@ -7,7 +7,7 @@ export const handler = async () => {
   );
   const levelsList = levelsRequest.data;
   if (!/^\d+(?:;\d+)*$/.test(levelsList)) {
-    return jsonResponse({ error: levelsList });
+    return jsonResponse({ success: false, message: levelsList });
   }
 
   const request = await axios.get(

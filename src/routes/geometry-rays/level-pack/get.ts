@@ -9,7 +9,7 @@ export const handler = async (context: Context) => {
   );
   const levelsInPack = levelsInPackRequest.data;
   if (!/^\d+(?:;\d+)*$/.test(levelsInPack)) {
-    return jsonResponse({ error: levelsInPack });
+    return jsonResponse({ success: false, message: levelsInPack });
   }
 
   const request = await axios.get(
