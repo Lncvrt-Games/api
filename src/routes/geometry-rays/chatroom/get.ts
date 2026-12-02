@@ -1,8 +1,7 @@
 import axios from "axios";
-import { Context } from "elysia";
 import { jsonResponse } from "../../../lib/util";
 
-export const handler = async (context: Context) => {
+export const handler = async () => {
   const request = await axios.get(
     "https://georays.puppet57.xyz/php-code/get-chats.php",
   );

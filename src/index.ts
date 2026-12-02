@@ -54,6 +54,7 @@ import { handler as berryDashSplashTextPostHandler } from "./routes/berrydash/sp
 
 import { handler as berryDashRenderIconGetHandler } from "./routes/berrydash/render-icon/get";
 
+import { handler as geometryRaysLatestVersionGetHandler } from "./routes/geometry-rays/latest-version/get";
 import { handler as geometryRaysChatroomGetHandler } from "./routes/geometry-rays/chatroom/get";
 
 dotenv.config({ quiet: true });
@@ -1852,15 +1853,31 @@ app.all(
   },
 );
 app.get(
-  "/geometry-rays/chatroom",
-  (context) => geometryRaysChatroomGetHandler(context),
+  "/geometry-rays/latest-version",
+  (context) => geometryRaysLatestVersionGetHandler(context),
   {
     detail: {
-      description: "The endpoint to get Geometry Rays chatroom messages",
-      tags: ["Geometry Rays", "Chatroom"],
+      description: "The endpoint for getting the latest geometry rays version.",
+      tags: ["Geometry Rays"],
     },
+    headers: t.Object({
+      "x-forwarded-for": t.Optional(
+        t.String({
+          hide: true,
+        }),
+      ),
+    }),
+    query: t.Object({
+      game: t.UnionEnum(["fyre", "legacy"]),
+    }),
   },
 );
+app.get("/geometry-rays/chatroom", geometryRaysChatroomGetHandler, {
+  detail: {
+    description: "The endpoint to get Geometry Rays chatroom messages",
+    tags: ["Geometry Rays", "Chatroom"],
+  },
+});
 
 app.listen(3342);
 
