@@ -36,7 +36,7 @@ export const jsonResponse = (data: any, status = 200) => {
 };
 
 export const getDatabaseConnection = (type: number) => {
-  if (type !== 0 && type !== 1) return null;
+  if (type !== 0 && type !== 1 && type !== 2) return null;
 
   const env =
     type === 0
@@ -47,13 +47,21 @@ export const getDatabaseConnection = (type: number) => {
           pass: process.env.GAMES_DB_PASS ?? "",
           name: process.env.GAMES_DB_NAME ?? "",
         }
-      : {
-          host: process.env.DB_HOST ?? "localhost",
-          port: Number(process.env.DB_PORT) || 3306,
-          user: process.env.BERRYDASH_DB_USER ?? "",
-          pass: process.env.BERRYDASH_DB_PASS ?? "",
-          name: process.env.BERRYDASH_DB_NAME ?? "",
-        };
+      : type === 1
+        ? {
+            host: process.env.DB_HOST ?? "localhost",
+            port: Number(process.env.DB_PORT) || 3306,
+            user: process.env.BERRYDASH_DB_USER ?? "",
+            pass: process.env.BERRYDASH_DB_PASS ?? "",
+            name: process.env.BERRYDASH_DB_NAME ?? "",
+          }
+        : {
+            host: process.env.DB_HOST ?? "localhost",
+            port: Number(process.env.DB_PORT) || 3306,
+            user: process.env.GEOMETRYRAYS_DB_USER ?? "",
+            pass: process.env.GEOMETRYRAYS_DB_PASS ?? "",
+            name: process.env.GEOMETRYRAYS_DB_NAME ?? "",
+          };
 
   const connection = mysql.createConnection({
     host: env.host,

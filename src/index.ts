@@ -60,6 +60,7 @@ import { handler as geometryRaysLevelGetHandler } from "./routes/geometry-rays/l
 import { handler as geometryRaysLevelPacksGetHandler } from "./routes/geometry-rays/level-packs/get";
 import { handler as geometryRaysLevelPackGetHandler } from "./routes/geometry-rays/level-pack/get";
 import { handler as geometryRaysLatestVersionGetHandler } from "./routes/geometry-rays/latest-version/get";
+import { handler as geometryRaysLinkAccountPostHandler } from "./routes/geometry-rays/link-account/post";
 
 dotenv.config({ quiet: true });
 
@@ -1944,6 +1945,31 @@ app.get(
     }),
     query: t.Object({
       game: t.UnionEnum(["fyre", "legacy"]),
+    }),
+  },
+);
+app.post(
+  "/geometry-rays/link-account",
+  (context) => geometryRaysLinkAccountPostHandler(context),
+  {
+    detail: {
+      description:
+        "The endpoint for linking your geometry rays account to your lncvrt games account.",
+      tags: ["Geometry Rays"],
+    },
+    headers: t.Object({
+      authorization: t.String({
+        description: "This is your session token",
+      }),
+      "x-forwarded-for": t.Optional(
+        t.String({
+          hide: true,
+        }),
+      ),
+    }),
+    body: t.Object({
+      username: t.String(),
+      password: t.String(),
     }),
   },
 );

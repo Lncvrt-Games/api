@@ -179,3 +179,12 @@ export const berryDashSplashTexts = mysqlTable("splashtexts", {
   state: tinyint("state").default(0).notNull(),
   attributes: text("attributes"),
 });
+
+// geometryraysdatabase
+
+export const geometryRaysUsers = mysqlTable("users", {
+  id: bigint("id", { mode: "number" }).primaryKey().notNull(),
+  linked_at: bigint("linked_at", { mode: "number" }).notNull(),
+  username: text("username").notNull(),
+  password: text("password").notNull(),
+});
