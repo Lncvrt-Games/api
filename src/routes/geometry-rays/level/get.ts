@@ -13,6 +13,10 @@ export const handler = async (context: Context) => {
   );
   const data = request.data;
 
+  if (!String(data).includes(";;;;;")) {
+    return jsonResponse({ error: request.data });
+  }
+
   const level_download_result_parts = data.split(";;;;;");
   const level_download_result_parts_empty_user = data.split(";;;;;;");
   const name_desc = level_download_result_parts[0].split(";");
@@ -28,13 +32,11 @@ export const handler = async (context: Context) => {
   const online_level_rated = name_desc[3] != "0";
 
   return jsonResponse({
-    data: {
-      name: online_level_name,
-      description: online_level_desc,
-      difficulty: online_level_diff,
-      creator: online_level_creator,
-      rated: online_level_rated,
-      levelString: online_level_data,
-    },
+    name: online_level_name,
+    description: online_level_desc,
+    difficulty: online_level_diff,
+    creator: online_level_creator,
+    rated: online_level_rated,
+    levelString: online_level_data,
   });
 };
