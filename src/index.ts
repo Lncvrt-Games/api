@@ -1870,7 +1870,7 @@ app.get(
   {
     detail: {
       description: "The endpoint for getting featured levels in geometry rays.",
-      tags: ["Geometry Rays"],
+      tags: ["Geometry Rays", "Levels"],
     },
     headers: t.Object({
       "x-forwarded-for": t.Optional(
@@ -1887,7 +1887,7 @@ app.get(
   {
     detail: {
       description: "The endpoint for getting a geometry rays level.",
-      tags: ["Geometry Rays"],
+      tags: ["Geometry Rays", "Levels"],
     },
     headers: t.Object({
       "x-forwarded-for": t.Optional(
@@ -1901,7 +1901,7 @@ app.get(
 app.get("/geometry-rays/level-packs", geometryRaysLevelPacksGetHandler, {
   detail: {
     description: "The endpoint for getting geometry rays level packs.",
-    tags: ["Geometry Rays"],
+    tags: ["Geometry Rays", "Levels"],
   },
   headers: t.Object({
     "x-forwarded-for": t.Optional(
@@ -1918,7 +1918,7 @@ app.get(
     detail: {
       description:
         "The endpoint for getting levels in a geometry rays level pack.",
-      tags: ["Geometry Rays"],
+      tags: ["Geometry Rays", "Levels"],
     },
     headers: t.Object({
       "x-forwarded-for": t.Optional(
@@ -1956,7 +1956,7 @@ app.post(
     detail: {
       description:
         "The endpoint for linking your geometry rays account to your lncvrt games account.",
-      tags: ["Geometry Rays"],
+      tags: ["Geometry Rays", "Accounts"],
     },
     headers: t.Object({
       authorization: t.String({
@@ -1980,7 +1980,7 @@ app.post(
   {
     detail: {
       description: "The endpoint for uploading chatroom messages.",
-      tags: ["Geometry Rays"],
+      tags: ["Geometry Rays", "Chatroom"],
     },
     headers: t.Object({
       authorization: t.String({
