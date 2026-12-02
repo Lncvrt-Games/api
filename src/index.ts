@@ -578,6 +578,9 @@ app.ws("/ws", {
           message.data.newContent &&
           message.data.auth
         ) {
+          if (message.data.newContent.length > 256) {
+            return;
+          }
           const dbInfo0 = getDatabaseConnection(0);
           const dbInfo1 = getDatabaseConnection(1);
 
@@ -786,6 +789,7 @@ app.ws("/ws", {
           message.data.auth
         ) {
           if (
+            message.data.content.length > 256 ||
             !/^[ a-zA-Z0-9!@#\$%\^&\*\(\)_\+\-=\[\]\{\};\':",\.<>\/\?\\\\|`~]+$/.test(
               message.data.content,
             )
