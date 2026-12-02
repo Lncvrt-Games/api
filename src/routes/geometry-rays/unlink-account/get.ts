@@ -52,6 +52,6 @@ export const handler = async (context: Context) => {
       400,
     );
   } else {
-    return jsonResponse({ success: true, message: null });
+    return jsonResponse({ success: true });
   }
 };

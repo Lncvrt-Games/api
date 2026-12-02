@@ -5,8 +5,9 @@ export const handler = async () => {
   const request = await axios.get(
     "https://georays.puppet57.xyz/php-code/get-chats.php",
   );
-  return jsonResponse(
-    request.data
+  return jsonResponse({
+    success: true,
+    data: request.data
       .trim()
       .split("\n")
       .filter((item: string) => {
@@ -25,5 +26,5 @@ export const handler = async () => {
           content,
         };
       }),
-  );
+  });
 };

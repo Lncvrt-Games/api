@@ -17,5 +17,5 @@ export const handler = async () => {
     });
   }
 
-  return jsonResponse(levelPacks);
+  return jsonResponse({ success: true, data: levelPacks });
 };

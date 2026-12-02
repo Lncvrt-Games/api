@@ -30,5 +30,5 @@ export const handler = async (context: Context) => {
     });
   }
 
-  return jsonResponse(levels);
+  return jsonResponse({ success: true, data: levels });
 };

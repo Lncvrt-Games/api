@@ -28,5 +28,5 @@ export const handler = async () => {
     });
   }
 
-  return jsonResponse(levels);
+  return jsonResponse({ success: true, data: levels });
 };

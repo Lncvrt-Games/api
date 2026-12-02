@@ -90,6 +90,5 @@ export const handler = async (context: Context) => {
 
   return jsonResponse({
     success: true,
-    message: null,
   });
 };

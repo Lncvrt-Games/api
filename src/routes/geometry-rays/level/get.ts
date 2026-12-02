@@ -32,11 +32,14 @@ export const handler = async (context: Context) => {
   const online_level_rated = name_desc[3] != "0";
 
   return jsonResponse({
-    name: online_level_name,
-    description: online_level_desc,
-    difficulty: online_level_diff,
-    creator: online_level_creator,
-    rated: online_level_rated,
-    levelString: online_level_data,
+    success: true,
+    data: {
+      name: online_level_name,
+      description: online_level_desc,
+      difficulty: online_level_diff,
+      creator: online_level_creator,
+      rated: online_level_rated,
+      levelString: online_level_data,
+    },
   });
 };
