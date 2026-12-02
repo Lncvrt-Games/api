@@ -23,7 +23,7 @@ export const handler = async (context: Context) => {
 
   const online_level_name = name_desc[0];
   const online_level_desc = name_desc[1];
-  const online_level_diff = name_desc[2];
+  const online_level_diff = Number(name_desc[2]);
   const online_level_creator = name_desc.length > 4 ? name_desc[4] : "";
   const online_level_data =
     name_desc.length > 4

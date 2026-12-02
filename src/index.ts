@@ -56,6 +56,8 @@ import { handler as berryDashRenderIconGetHandler } from "./routes/berrydash/ren
 
 import { handler as geometryRaysChatroomGetHandler } from "./routes/geometry-rays/chatroom/get";
 import { handler as geometryRaysLevelGetHandler } from "./routes/geometry-rays/level/get";
+import { handler as geometryRaysLevelPacksGetHandler } from "./routes/geometry-rays/level-packs/get";
+import { handler as geometryRaysLevelPackGetHandler } from "./routes/geometry-rays/level-pack/get";
 import { handler as geometryRaysLatestVersionGetHandler } from "./routes/geometry-rays/latest-version/get";
 
 dotenv.config({ quiet: true });
@@ -1865,6 +1867,37 @@ app.get(
   {
     detail: {
       description: "The endpoint for getting a geometry rays level.",
+      tags: ["Geometry Rays"],
+    },
+    headers: t.Object({
+      "x-forwarded-for": t.Optional(
+        t.String({
+          hide: true,
+        }),
+      ),
+    }),
+  },
+);
+app.get("/geometry-rays/level-packs", geometryRaysLevelPacksGetHandler, {
+  detail: {
+    description: "The endpoint for getting geometry rays level packs.",
+    tags: ["Geometry Rays"],
+  },
+  headers: t.Object({
+    "x-forwarded-for": t.Optional(
+      t.String({
+        hide: true,
+      }),
+    ),
+  }),
+});
+app.get(
+  "/geometry-rays/level-pack/:id",
+  (context) => geometryRaysLevelPackGetHandler(context),
+  {
+    detail: {
+      description:
+        "The endpoint for getting levels in a geometry rays level pack.",
       tags: ["Geometry Rays"],
     },
     headers: t.Object({
