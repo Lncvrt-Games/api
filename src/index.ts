@@ -1120,9 +1120,7 @@ app.get("/launcher/download", (context) => launcherDownloadHandler(context), {
 });
 app.get("/launcher/loader/latest", launcherLoaderLatestHandler, {
   detail: {
-    description:
-      "The endpoint for getting the latest loader/auto updater version.",
-    tags: ["Launcher"],
+    hide: true,
   },
   headers: t.Object({
     "x-forwarded-for": t.Optional(
