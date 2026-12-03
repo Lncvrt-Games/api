@@ -63,6 +63,7 @@ import { handler as geometryRaysLatestVersionGetHandler } from "./routes/geometr
 import { handler as geometryRaysLinkAccountPostHandler } from "./routes/geometry-rays/link-account/post";
 import { handler as geometryRaysUnlinkAccountPostHandler } from "./routes/geometry-rays/unlink-account/get";
 import { handler as geometryRaysChatroomUploadPostHandler } from "./routes/geometry-rays/chatroom/upload/post";
+import { handler as geometryRaysLevelsGetHandler } from "./routes/geometry-rays/levels/get";
 
 dotenv.config({ quiet: true });
 
@@ -2014,6 +2015,27 @@ app.post(
     }),
     body: t.Object({
       content: t.String(),
+    }),
+  },
+);
+app.get(
+  "/geometry-rays/levels",
+  (context) => geometryRaysLevelsGetHandler(context),
+  {
+    detail: {
+      description: "The endpoint for searching for multiple levels at once.",
+      tags: ["Geometry Rays", "Levels"],
+    },
+    headers: t.Object({
+      "x-forwarded-for": t.Optional(
+        t.String({
+          hide: true,
+        }),
+      ),
+    }),
+    query: t.Object({
+      search: t.String(),
+      searchBy: t.UnionEnum(["name", "creator"]),
     }),
   },
 );
