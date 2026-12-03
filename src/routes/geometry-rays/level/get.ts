@@ -35,7 +35,8 @@ export const handler = async (context: Context) => {
     success: true,
     data: {
       name: online_level_name,
-      description: online_level_desc,
+      description:
+        online_level_desc.trim().length == 0 ? null : online_level_desc,
       difficulty: online_level_diff,
       creator: online_level_creator,
       rated: online_level_rated,
