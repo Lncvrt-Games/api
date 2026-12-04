@@ -1,10 +1,16 @@
 import { Context } from "elysia";
 import {
-  isAllowedDatabaseVersion,
-  isAllowedVersion,
-  isBetaVersion,
-  isLatestVersion,
-} from "../lib/util";
+  isAllowedBerryDashDatabaseVersion,
+  isAllowedBerryDashVersion,
+  isBetaBerryDashVersion,
+  isLatestBerryDashVersion,
+} from "../lib/berrydash";
+import {
+  isAllowedGRLEDatabaseVersion,
+  isAllowedGRLEVersion,
+  isBetaGRLEVersion,
+  isLatestGRLEVersion,
+} from "../lib/geometryrayslncvrtedition";
 
 export const handler = async ({ request, set }: Context) => {
   set.headers["Content-Type"] = "text/plain";
@@ -23,13 +29,23 @@ export const handler = async ({ request, set }: Context) => {
     }
 
     return permissions + ";" + allowedVersions[allowedVersions.length - 1];
-  } else if (isLatestVersion(clientVersion)) return "1";
-  else if (isBetaVersion(clientVersion)) return "4";
+  } else if (requester === "GeometryRaysLEClient") {
+    if (isLatestGRLEVersion(clientVersion)) return "1";
+    else if (isBetaGRLEVersion(clientVersion)) return "4";
+    else if (
+      isAllowedGRLEVersion(clientVersion) &&
+      isAllowedGRLEDatabaseVersion(clientVersion)
+    )
+      return "2";
+    else if (isAllowedGRLEVersion(clientVersion)) return "3";
+    else return "-1";
+  } else if (isLatestBerryDashVersion(clientVersion)) return "1";
+  else if (isBetaBerryDashVersion(clientVersion)) return "4";
   else if (
-    isAllowedVersion(clientVersion) &&
-    isAllowedDatabaseVersion(clientVersion)
+    isAllowedBerryDashVersion(clientVersion) &&
+    isAllowedBerryDashDatabaseVersion(clientVersion)
   )
     return "2";
-  else if (isAllowedVersion(clientVersion)) return "3";
+  else if (isAllowedBerryDashVersion(clientVersion)) return "3";
   return "-1";
 };
