@@ -38,13 +38,13 @@ export const handler = async (context: Context) => {
     success: true,
     data: {
       name: online_level_name,
+      creator: online_level_creator,
       description:
         online_level_desc.trim().length == 0 ? null : online_level_desc,
       downloads: online_level_downloads,
       likes: online_level_likes,
       dislikes: online_level_dislikes,
       difficulty: online_level_diff,
-      creator: online_level_creator,
       rated: online_level_rated,
       levelString: online_level_data,
     },

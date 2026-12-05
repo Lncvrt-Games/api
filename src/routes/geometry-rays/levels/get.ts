@@ -9,18 +9,22 @@ const endpointNames: Record<string, string> = {
   downloads: "get-most-downloaded.php",
   recent: "get-recent-levels.php",
   likes: "get-most-liked.php",
+  levelPack: "get-level-pack.php",
+  featured: "get-featured.php",
 };
 
 export const handler = async (context: Context) => {
   if (
-    (context.query.searchBy == "name" || context.query.searchBy == "creator") &&
+    (context.query.searchBy == "name" ||
+      context.query.searchBy == "creator" ||
+      context.query.searchBy == "levelPack") &&
     !context.query.search
   ) {
     return jsonResponse(
       {
         success: false,
         message:
-          "You must provide 'search' query if using 'name' or creator' 'searchBy' query",
+          "You must provide 'search' query if using 'name', creator' or 'levelPack' in 'searchBy' query",
       },
       400,
     );
@@ -34,7 +38,9 @@ export const handler = async (context: Context) => {
           ? { name: context.query.search }
           : context.query.searchBy == "creator"
             ? { creator: context.query.search }
-            : null,
+            : context.query.searchBy == "levelPack"
+              ? { id: context.query.search }
+              : null,
     },
   );
   const levelsList = levelsListRequest.data;

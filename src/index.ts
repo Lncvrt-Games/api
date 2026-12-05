@@ -55,10 +55,8 @@ import { handler as berryDashSplashTextPostHandler } from "./routes/berrydash/sp
 import { handler as berryDashRenderIconGetHandler } from "./routes/berrydash/render-icon/get";
 
 import { handler as geometryRaysChatroomGetHandler } from "./routes/geometry-rays/chatroom/get";
-import { handler as geometryRaysFeaturedLevelsGetHandler } from "./routes/geometry-rays/featured-levels/get";
 import { handler as geometryRaysLevelGetHandler } from "./routes/geometry-rays/level/get";
 import { handler as geometryRaysLevelPacksGetHandler } from "./routes/geometry-rays/level-packs/get";
-import { handler as geometryRaysLevelPackGetHandler } from "./routes/geometry-rays/level-pack/get";
 import { handler as geometryRaysLatestVersionGetHandler } from "./routes/geometry-rays/latest-version/get";
 import { handler as geometryRaysLinkAccountPostHandler } from "./routes/geometry-rays/link-account/post";
 import { handler as geometryRaysUnlinkAccountPostHandler } from "./routes/geometry-rays/unlink-account/get";
@@ -1865,23 +1863,6 @@ app.get("/geometry-rays/chatroom", geometryRaysChatroomGetHandler, {
   },
 });
 app.get(
-  "/geometry-rays/featured-levels",
-  geometryRaysFeaturedLevelsGetHandler,
-  {
-    detail: {
-      description: "The endpoint for getting featured levels in geometry rays.",
-      tags: ["Geometry Rays", "Levels"],
-    },
-    headers: t.Object({
-      "x-forwarded-for": t.Optional(
-        t.String({
-          hide: true,
-        }),
-      ),
-    }),
-  },
-);
-app.get(
   "/geometry-rays/level/:id",
   (context) => geometryRaysLevelGetHandler(context),
   {
@@ -1911,24 +1892,6 @@ app.get("/geometry-rays/level-packs", geometryRaysLevelPacksGetHandler, {
     ),
   }),
 });
-app.get(
-  "/geometry-rays/level-pack/:id",
-  (context) => geometryRaysLevelPackGetHandler(context),
-  {
-    detail: {
-      description:
-        "The endpoint for getting levels in a geometry rays level pack.",
-      tags: ["Geometry Rays", "Levels"],
-    },
-    headers: t.Object({
-      "x-forwarded-for": t.Optional(
-        t.String({
-          hide: true,
-        }),
-      ),
-    }),
-  },
-);
 app.get(
   "/geometry-rays/latest-version",
   (context) => geometryRaysLatestVersionGetHandler(context),
@@ -2046,6 +2009,8 @@ app.get(
         "downloads",
         "recent",
         "likes",
+        "levelPack",
+        "featured",
       ]),
     }),
   },
