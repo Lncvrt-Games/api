@@ -2034,8 +2034,19 @@ app.get(
       ),
     }),
     query: t.Object({
-      search: t.String(),
-      searchBy: t.UnionEnum(["name", "creator"]),
+      search: t.Optional(
+        t.String({
+          description: "Required if `searchBy` is `name` or `creator`.",
+        }),
+      ),
+      searchBy: t.UnionEnum([
+        "all",
+        "name",
+        "creator",
+        "downloads",
+        "recent",
+        "likes",
+      ]),
     }),
   },
 );

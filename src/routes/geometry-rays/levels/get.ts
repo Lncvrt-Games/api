@@ -2,17 +2,39 @@ import { Context } from "elysia";
 import axios from "axios";
 import { jsonResponse } from "../../../lib/util";
 
+const endpointNames: Record<string, string> = {
+  all: "level-name-search.php",
+  name: "level-name-search.php",
+  creator: "level-author-search.php",
+  downloads: "get-most-downloaded.php",
+  recent: "get-recent-levels.php",
+  likes: "get-most-liked.php",
+};
+
 export const handler = async (context: Context) => {
+  if (
+    (context.query.searchBy == "name" || context.query.searchBy == "creator") &&
+    !context.query.search
+  ) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "You must provide 'search' query if using 'name' or creator' 'searchBy' query",
+      },
+      400,
+    );
+  }
   const levelsListRequest = await axios.get(
     "https://georays.puppet57.xyz/php-code/" +
-      (context.query.searchBy == "name"
-        ? "level-name-search.php"
-        : "level-author-search.php"),
+      endpointNames[context.query.searchBy],
     {
       params:
         context.query.searchBy == "name"
           ? { name: context.query.search }
-          : { creator: context.query.search },
+          : context.query.searchBy == "creator"
+            ? { creator: context.query.search }
+            : null,
     },
   );
   const levelsList = levelsListRequest.data;
