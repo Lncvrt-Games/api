@@ -1,4 +1,4 @@
-import { Elysia, t } from "elysia";
+import { Elysia, t, TSchema } from "elysia";
 import { cors } from "@elysiajs/cors";
 import { ElysiaWS } from "elysia/dist/ws";
 import { getDatabaseConnection, jsonResponse } from "./lib/util";
@@ -1982,7 +1982,7 @@ app.post(
   },
 );
 app.get(
-  "/geometry-rays/levels",
+  "/geometry-rays/levels/:searchBy",
   (context) => geometryRaysLevelsGetHandler(context),
   {
     detail: {
@@ -2002,16 +2002,20 @@ app.get(
           description: "Required if `searchBy` is `name` or `creator`.",
         }),
       ),
-      searchBy: t.UnionEnum([
-        "all",
-        "name",
-        "creator",
-        "downloads",
-        "recent",
-        "likes",
-        "levelPack",
-        "featured",
-      ]),
+    }),
+    params: t.Object({
+      searchBy: t.String({
+        enum: [
+          "all",
+          "name",
+          "creator",
+          "downloads",
+          "recent",
+          "likes",
+          "levelPack",
+          "featured",
+        ],
+      }) as unknown as TSchema,
     }),
   },
 );

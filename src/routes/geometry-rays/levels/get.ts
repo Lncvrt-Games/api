@@ -15,9 +15,9 @@ const endpointNames: Record<string, string> = {
 
 export const handler = async (context: Context) => {
   if (
-    (context.query.searchBy == "name" ||
-      context.query.searchBy == "creator" ||
-      context.query.searchBy == "levelPack") &&
+    (context.params.searchBy == "name" ||
+      context.params.searchBy == "creator" ||
+      context.params.searchBy == "levelPack") &&
     !context.query.search
   ) {
     return jsonResponse(
@@ -31,14 +31,14 @@ export const handler = async (context: Context) => {
   }
   const levelsListRequest = await axios.get(
     "https://georays.puppet57.xyz/php-code/" +
-      endpointNames[context.query.searchBy],
+      endpointNames[context.params.searchBy],
     {
       params:
-        context.query.searchBy == "name"
+        context.params.searchBy == "name"
           ? { name: context.query.search }
-          : context.query.searchBy == "creator"
+          : context.params.searchBy == "creator"
             ? { creator: context.query.search }
-            : context.query.searchBy == "levelPack"
+            : context.params.searchBy == "levelPack"
               ? { id: context.query.search }
               : null,
     },
