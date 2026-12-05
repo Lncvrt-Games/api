@@ -9,7 +9,7 @@ const endpointNames: Record<string, string> = {
   downloads: "get-most-downloaded.php",
   recent: "get-recent-levels.php",
   likes: "get-most-liked.php",
-  levelPack: "get-level-pack.php",
+  "level-pack": "get-level-pack.php",
   featured: "get-featured.php",
 };
 
@@ -38,7 +38,7 @@ export const handler = async (context: Context) => {
           ? { name: context.query.search }
           : context.params.searchBy == "creator"
             ? { creator: context.query.search }
-            : context.params.searchBy == "levelPack"
+            : context.params.searchBy == "level-pack"
               ? { id: context.query.search }
               : null,
     },

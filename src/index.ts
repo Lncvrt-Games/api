@@ -2012,7 +2012,7 @@ app.get(
           "downloads",
           "recent",
           "likes",
-          "levelPack",
+          "level-pack",
           "featured",
         ],
       }) as unknown as TSchema,
