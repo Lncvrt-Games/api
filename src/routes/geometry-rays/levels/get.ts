@@ -53,7 +53,7 @@ export const handler = async (context: Context) => {
 
   const request = await axios.get(
     "https://georays.puppet57.xyz/php-code/get-level-list.php",
-    { params: { ids: levelsList } },
+    { params: { ids: levelsList, "send-new-values": "1" } },
   );
   const data = request.data;
 
@@ -64,6 +64,9 @@ export const handler = async (context: Context) => {
       id: Number(split[0]),
       name: split[1],
       creator: split[2],
+      downloads: Number(split[5]),
+      likes: Number(split[6]),
+      dislikes: Number(split[7]),
       difficulty: Number(split[3]),
       rated: split[4] != "0",
     });
