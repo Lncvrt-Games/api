@@ -43,7 +43,7 @@ export const handler = async (context: Context) => {
   let userSaveData: any = {};
   try {
     userSaveData = JSON.parse(atob(body.saveData));
-    if (!userSaveData.account) userSaveData.account = {};
+    if (userSaveData.account) delete userSaveData.account;
   } catch {
     connection0.end();
     connection2.end();
@@ -53,10 +53,19 @@ export const handler = async (context: Context) => {
     );
   }
 
+  const serializedSaveData = JSON.stringify(userSaveData);
+
   await db2
-    .update(geometryRaysUserData)
-    .set({ saveData: JSON.stringify(userSaveData) })
-    .where(eq(geometryRaysUserData.id, userId))
+    .insert(geometryRaysUserData)
+    .values({
+      id: userId,
+      saveData: serializedSaveData,
+    })
+    .onDuplicateKeyUpdate({
+      set: {
+        saveData: serializedSaveData,
+      },
+    })
     .execute();
 
   connection0.end();
