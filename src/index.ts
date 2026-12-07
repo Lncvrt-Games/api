@@ -1911,7 +1911,7 @@ app.get(
       ),
     }),
     query: t.Object({
-      game: t.UnionEnum(["fyre", "legacy"]),
+      game: t.UnionEnum(["fyre", "legacy", "lncvrt-edition"]),
     }),
   },
 );
