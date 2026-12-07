@@ -62,6 +62,8 @@ import { handler as geometryRaysLinkAccountPostHandler } from "./routes/geometry
 import { handler as geometryRaysUnlinkAccountPostHandler } from "./routes/geometry-rays/unlink-account/get";
 import { handler as geometryRaysChatroomUploadPostHandler } from "./routes/geometry-rays/chatroom/upload/post";
 import { handler as geometryRaysLevelsGetHandler } from "./routes/geometry-rays/levels/get";
+import { handler as geometryRaysAccountSaveGetHandler } from "./routes/geometry-rays/account/save/get";
+import { handler as geometryRaysAccountSavePostHandler } from "./routes/geometry-rays/account/save/post";
 
 dotenv.config({ quiet: true });
 
@@ -2016,6 +2018,53 @@ app.get(
           "featured",
         ],
       }) as unknown as TSchema,
+    }),
+  },
+);
+app.get(
+  "/geometry-rays/account/save",
+  (context) => geometryRaysAccountSaveGetHandler(context),
+  {
+    detail: {
+      description:
+        "The endpoint for getting the account's save file. The contents will fully replace the current save file entirely on the client.",
+      tags: ["Geometry Rays", "Accounts"],
+    },
+    headers: t.Object({
+      authorization: t.String({
+        description: "This is your session token",
+      }),
+      "x-forwarded-for": t.Optional(
+        t.String({
+          description:
+            "Ignore this header. It cannot be set or overridden and is required for endpoints to work properly",
+        }),
+      ),
+    }),
+  },
+);
+app.post(
+  "/geometry-rays/account/save",
+  (context) => geometryRaysAccountSavePostHandler(context),
+  {
+    detail: {
+      description:
+        "The endpoint for overwriting the account's save file on the server.",
+      tags: ["Geometry Rays", "Accounts"],
+    },
+    body: t.Object({
+      saveData: t.String(),
+    }),
+    headers: t.Object({
+      authorization: t.String({
+        description: "This is your session token",
+      }),
+      "x-forwarded-for": t.Optional(
+        t.String({
+          description:
+            "Ignore this header. It cannot be set or overridden and is required for endpoints to work properly",
+        }),
+      ),
     }),
   },
 );

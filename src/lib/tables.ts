@@ -188,3 +188,8 @@ export const geometryRaysUsers = mysqlTable("users", {
   username: text("username").notNull(),
   password: text("password").notNull(),
 });
+
+export const geometryRaysUserData = mysqlTable("userdata", {
+  id: bigint("id", { mode: "number" }).primaryKey().autoincrement().notNull(),
+  saveData: longtext("save_data").default("{}").notNull(),
+});
