@@ -64,6 +64,7 @@ import { handler as geometryRaysChatroomUploadPostHandler } from "./routes/geome
 import { handler as geometryRaysLevelsGetHandler } from "./routes/geometry-rays/levels/get";
 import { handler as geometryRaysAccountSaveGetHandler } from "./routes/geometry-rays/account/save/get";
 import { handler as geometryRaysAccountSavePostHandler } from "./routes/geometry-rays/account/save/post";
+import { handler as geometryRaysVoteLevelGetHandler } from "./routes/geometry-rays/vote-level/get";
 
 dotenv.config({ quiet: true });
 
@@ -2065,6 +2066,31 @@ app.post(
             "Ignore this header. It cannot be set or overridden and is required for endpoints to work properly",
         }),
       ),
+    }),
+  },
+);
+app.get(
+  "/geometry-rays/vote-level",
+  (context) => geometryRaysVoteLevelGetHandler(context),
+  {
+    detail: {
+      description:
+        "The endpoint for liking or disliking a Geometry Rays level.",
+      tags: ["Geometry Rays", "Levels"],
+    },
+    headers: t.Object({
+      authorization: t.String({
+        description: "This is your session token",
+      }),
+      "x-forwarded-for": t.Optional(
+        t.String({
+          hide: true,
+        }),
+      ),
+    }),
+    query: t.Object({
+      id: t.String(),
+      kind: t.UnionEnum(["like", "dislike"]),
     }),
   },
 );
