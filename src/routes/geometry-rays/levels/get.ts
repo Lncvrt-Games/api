@@ -17,43 +17,54 @@ export const handler = async (context: Context) => {
   if (
     (context.params.searchBy == "name" ||
       context.params.searchBy == "creator" ||
-      context.params.searchBy == "levelPack") &&
+      context.params.searchBy == "level-pack" ||
+      context.params.searchBy == "list") &&
     !context.query.search
   ) {
     return jsonResponse(
       {
         success: false,
         message:
-          "You must provide 'search' query if using 'name', creator' or 'levelPack' in 'searchBy' query",
+          "You must provide 'search' query if using 'name', creator', 'level-pack', or 'list' in 'searchBy' query",
       },
       400,
     );
   }
-  const levelsListRequest = await axios.get(
-    "https://georays.puppet57.xyz/php-code/" +
-      endpointNames[context.params.searchBy],
-    {
-      params:
-        context.params.searchBy == "name"
-          ? { name: context.query.search }
-          : context.params.searchBy == "creator"
-            ? { creator: context.query.search }
-            : context.params.searchBy == "level-pack"
-              ? { id: context.query.search }
-              : null,
-    },
-  );
-  const levelsList = levelsListRequest.data;
-  if (!/^\d+(?:;\d+)*$/.test(levelsList)) {
-    return jsonResponse({
-      success: false,
-      message: levelsList.trim().length == 0 ? "No levels found" : levelsList,
-    });
+
+  let levelsList = "";
+  if (context.params.searchBy != "list") {
+    const levelsListRequest = await axios.get(
+      "https://georays.puppet57.xyz/php-code/" +
+        endpointNames[context.params.searchBy],
+      {
+        params:
+          context.params.searchBy == "name"
+            ? { name: context.query.search }
+            : context.params.searchBy == "creator"
+              ? { creator: context.query.search }
+              : context.params.searchBy == "level-pack"
+                ? { id: context.query.search }
+                : null,
+      },
+    );
+    levelsList = levelsListRequest.data;
+    if (!/^\d+(?:;\d+)*$/.test(levelsList)) {
+      return jsonResponse({
+        success: false,
+        message: levelsList.trim().length == 0 ? "No levels found" : levelsList,
+      });
+    }
   }
 
   const request = await axios.get(
     "https://georays.puppet57.xyz/php-code/get-level-list.php",
-    { params: { ids: levelsList, "send-new-values": "1" } },
+    {
+      params: {
+        ids:
+          context.params.searchBy == "list" ? context.query.search : levelsList,
+        "send-new-values": "1",
+      },
+    },
   );
   const data = request.data;
 

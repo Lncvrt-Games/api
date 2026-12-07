@@ -2002,7 +2002,8 @@ app.get(
     query: t.Object({
       search: t.Optional(
         t.String({
-          description: "Required if `searchBy` is `name` or `creator`.",
+          description:
+            "Required if `searchBy` is `name`, `creator`, `level-pack` or `list`.",
         }),
       ),
     }),
@@ -2017,6 +2018,7 @@ app.get(
           "likes",
           "level-pack",
           "featured",
+          "list",
         ],
       }) as unknown as TSchema,
     }),
