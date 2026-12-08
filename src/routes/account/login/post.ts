@@ -11,9 +11,7 @@ type Body = {
 
 export const handler = async (context: Context) => {
   const dbInfo0 = getDatabaseConnection(0);
-  const dbInfo1 = getDatabaseConnection(1);
-
-  if (!dbInfo0 || !dbInfo1)
+  if (!dbInfo0)
     return jsonResponse(
       { success: false, message: "Failed to connect to database", data: null },
       500,
