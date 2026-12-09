@@ -63,7 +63,7 @@ export const handler = async (context: Context) => {
   const url =
     result[0].host == 1
       ? "https://github.com/" + result[0].path
-      : `https://github.com/Lncvrt/lncvrt-games-artifacts/releases/download/${result[0].hash}/${result[0].hash}${path.extname(result[0].path)}`;
+      : `https://github.com/Lncvrt/lncvrt-games-artifacts/releases/download/${result[0].hash}/${path.basename(result[0].path)}`;
   if (context.query.redirect) {
     return redirect(url);
   } else {

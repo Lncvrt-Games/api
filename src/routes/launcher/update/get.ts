@@ -50,7 +50,7 @@ export const handler = async (context: Context) => {
     version: versionsData[0].version,
     notes: versionsData[0].notes,
     pub_date: versionsData[0].releaseDate,
-    url: `https://github.com/Lncvrt/lncvrt-games-artifacts/releases/download/${fileInfo[0].hash}/${fileInfo[0].hash}${path.extname(fileInfo[0].path)}`,
+    url: `https://github.com/Lncvrt/lncvrt-games-artifacts/releases/download/${fileInfo[0].hash}/${path.basename(fileInfo[0].path)}`,
     signature: downloadData.signature,
   });
 };
