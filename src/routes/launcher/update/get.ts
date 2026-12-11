@@ -1,56 +1,41 @@
-import { files, launcherUpdates } from "../../../lib/tables";
-import { desc, eq } from "drizzle-orm";
-import { getDatabaseConnection, jsonResponse } from "../../../lib/util";
+import { jsonResponse } from "../../../lib/util";
 import { Context } from "elysia";
-import path from "node:path";
+import axios from "axios";
 
 export const handler = async (context: Context) => {
-  const dbResult = getDatabaseConnection(0);
-  if (!dbResult) return;
-  const { connection, db } = dbResult;
-
   const target = context.query.target;
   const arch = context.query.arch ?? undefined;
   // const currentVersion = context.query.currentVersion
 
-  const versionsData = await db
-    .select({
-      version: launcherUpdates.version,
-      notes: launcherUpdates.notes,
-      releaseDate: launcherUpdates.releaseDate,
-      downloadData: launcherUpdates.downloadData,
-    })
-    .from(launcherUpdates)
-    .orderBy(desc(launcherUpdates.id))
-    .limit(1)
-    .execute();
+  const request = await axios.get("https://github.com/Lncvrt-Games/launcher/releases/latest/download/latest.json");
+  const updateData = request.data;
 
-  if (versionsData.length != 1) return;
+  let platTarget = (target.split("-")[0] == "linux" && arch ? target + "-" + arch : target)
+    .replace("win-", "windows-")
+    .replace("macos", "darwin")
+    .replace("x64", "x86_64")
+    .replace("arm64", "aarch64")
+    .replace("redhat", "rpm")
+    .replace("fedora", "rpm")
+    .replace("debian", "deb");
 
-  const downloadData = JSON.parse(versionsData[0].downloadData)[
-    (target.split("-")[0] == "linux" && arch ? target + "-" + arch : target)
-      .replace("windows", "win")
-      .replace("darwin", "macos")
-      .replace("x86_64", "x64")
-      .replace("aarch64", "arm64")
-      .replace("fedora", "redhat")
-  ];
+  if (platTarget.includes("-rpm-")) {
+    platTarget = platTarget.replace("-rpm-", "-")
+    platTarget += "-rpm"
+  }
 
-  if (!downloadData) return;
+  if (platTarget.includes("-deb-")) {
+    platTarget = platTarget.replace("-deb-", "-")
+    platTarget += "-deb"
+  }
 
-  const fileInfo = await db
-    .select({ path: files.path, hash: files.hash })
-    .from(files)
-    .where(eq(files.id, downloadData.download));
+  const downloadData = updateData.platforms[platTarget];
 
-  if (fileInfo.length != 1) return;
-
-  connection.end();
   return jsonResponse({
-    version: versionsData[0].version,
-    notes: versionsData[0].notes,
-    pub_date: versionsData[0].releaseDate,
-    url: `https://github.com/Lncvrt/lncvrt-games-artifacts/releases/download/${fileInfo[0].hash}/${path.basename(fileInfo[0].path)}`,
-    signature: downloadData.signature,
+    version: updateData.version,
+    notes: updateData.notes,
+    pub_date: updateData.pub_date,
+    url: downloadData ? (await axios.get(downloadData.url)).data.browser_download_url : null,
+    signature: downloadData?.signature ?? null,
   });
 };
