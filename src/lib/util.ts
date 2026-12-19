@@ -29,6 +29,16 @@ export const jsonResponse = (data: any, status = 200) => {
   });
 };
 
+export const permRedirect = (url: string) =>
+  new Response(null, {
+    status: 301,
+    headers: {
+      Location: url,
+      "Cache-Control": "public, max-age=3600, s-maxage=86400",
+      Vary: "Accept-Encoding",
+    },
+  });
+
 export const getDatabaseConnection = (type: number) => {
   if (type !== 0 && type !== 1 && type !== 2) return null;
 

@@ -1,6 +1,10 @@
-import { Context, redirect } from "elysia";
+import { Context } from "elysia";
 import { files, launcherVersionManifest, mods } from "../../../lib/tables";
-import { getDatabaseConnection, jsonResponse } from "../../../lib/util";
+import {
+  getDatabaseConnection,
+  jsonResponse,
+  permRedirect,
+} from "../../../lib/util";
 import { eq, sql } from "drizzle-orm";
 import path from "node:path";
 
@@ -65,7 +69,7 @@ export const handler = async (context: Context) => {
       ? "https://github.com/" + result[0].path
       : `https://github.com/Lncvrt/lncvrt-games-artifacts/releases/download/${result[0].hash}/${path.basename(result[0].path)}`;
   if (context.query.redirect) {
-    return redirect(url);
+    return permRedirect(url);
   } else {
     return jsonResponse({
       success: true,
