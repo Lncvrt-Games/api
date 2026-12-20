@@ -3,14 +3,27 @@ import { Context } from "elysia";
 import axios from "axios";
 
 export const handler = async (context: Context) => {
-  const target = context.query.target;
-  const arch = context.query.arch ?? undefined;
-  // const currentVersion = context.query.currentVersion
+  const target =
+    typeof context.query.target === "string" ? context.query.target : undefined;
+  const arch =
+    typeof context.query.arch === "string" ? context.query.arch : undefined;
+  const currentVersion =
+    typeof context.query.currentVersion === "string"
+      ? context.query.currentVersion
+      : undefined;
 
-  const request = await axios.get("https://github.com/Lncvrt-Games/launcher/releases/latest/download/latest.json");
+  const request = await axios.get(
+    "https://github.com/Lncvrt-Games/launcher/releases/latest/download/latest.json",
+  );
   const updateData = request.data;
 
-  let platTarget = (target.split("-")[0] == "linux" && arch ? target + "-" + arch : target)
+  if (!currentVersion || !target) {
+    return jsonResponse(updateData);
+  }
+
+  let platTarget = (
+    target.split("-")[0] == "linux" && arch ? target + "-" + arch : target
+  )
     .replace("win-", "windows-")
     .replace("macos", "darwin")
     .replace("x64", "x86_64")
@@ -20,13 +33,13 @@ export const handler = async (context: Context) => {
     .replace("debian", "deb");
 
   if (platTarget.includes("-rpm-")) {
-    platTarget = platTarget.replace("-rpm-", "-")
-    platTarget += "-rpm"
+    platTarget = platTarget.replace("-rpm-", "-");
+    platTarget += "-rpm";
   }
 
   if (platTarget.includes("-deb-")) {
-    platTarget = platTarget.replace("-deb-", "-")
-    platTarget += "-deb"
+    platTarget = platTarget.replace("-deb-", "-");
+    platTarget += "-deb";
   }
 
   const downloadData = updateData.platforms[platTarget];
@@ -35,7 +48,9 @@ export const handler = async (context: Context) => {
     version: updateData.version,
     notes: updateData.notes,
     pub_date: updateData.pub_date,
-    url: downloadData ? (await axios.get(downloadData.url)).data.browser_download_url : null,
+    url: downloadData
+      ? (await axios.get(downloadData.url)).data.browser_download_url
+      : null,
     signature: downloadData?.signature ?? null,
   });
 };

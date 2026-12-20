@@ -1085,9 +1085,9 @@ app.get("/launcher/update", launcherUpdateHandler, {
     tags: ["Launcher"],
   },
   query: t.Object({
-    target: t.String(),
+    target: t.Optional(t.String()),
     arch: t.Optional(t.String()),
-    currentVersion: t.String(),
+    currentVersion: t.Optional(t.String()),
   }),
   headers: t.Object({
     "x-forwarded-for": t.Optional(
