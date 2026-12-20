@@ -5,69 +5,69 @@ import {
   createCipheriv,
   publicEncrypt,
   constants,
-  randomBytes,
-} from "node:crypto";
+  randomBytes
+} from 'node:crypto'
 
 export interface EncryptedPasswordEnvelope {
-  wrapped_key: string;
-  iv: string;
-  ciphertext: string;
-  tag: string;
+  wrapped_key: string
+  iv: string
+  ciphertext: string
+  tag: string
 }
 
-function decodePemFromBase64(base64Pem: string): string {
-  const pem = Buffer.from(base64Pem.trim(), "base64").toString("utf8");
-  if (!pem.includes("BEGIN ") || !pem.includes("END ")) {
-    throw new Error("Invalid base64-encoded PEM key");
+function decodePemFromBase64 (base64Pem: string): string {
+  const pem = Buffer.from(base64Pem.trim(), 'base64').toString('utf8')
+  if (!pem.includes('BEGIN ') || !pem.includes('END ')) {
+    throw new Error('Invalid base64-encoded PEM key')
   }
-  return pem;
+  return pem
 }
 
-export function encryptPasswordEnvelope(
+export function encryptPasswordEnvelope (
   plaintextPassword: string,
-  aad: string,
+  aad: string
 ): string {
   if (!plaintextPassword) {
-    throw new Error("Password must not be empty");
+    throw new Error('Password must not be empty')
   }
 
   const publicKeyPem = decodePemFromBase64(
-    process.env.GEOMETRY_RAYS_AUTH_PUBLIC_KEY ?? "",
-  );
-  const aesKey = randomBytes(32);
-  const iv = randomBytes(12);
+    process.env.GEOMETRY_RAYS_AUTH_PUBLIC_KEY ?? ''
+  )
+  const aesKey = randomBytes(32)
+  const iv = randomBytes(12)
 
   try {
-    const cipher = createCipheriv("aes-256-gcm", aesKey, iv);
-    if (aad !== undefined && aad !== "") {
-      cipher.setAAD(Buffer.from(aad, "utf8"));
+    const cipher = createCipheriv('aes-256-gcm', aesKey, iv)
+    if (aad !== undefined && aad !== '') {
+      cipher.setAAD(Buffer.from(aad, 'utf8'))
     }
 
     const ciphertextBuf = Buffer.concat([
-      cipher.update(plaintextPassword, "utf8"),
-      cipher.final(),
-    ]);
-    const tagBuf = cipher.getAuthTag();
+      cipher.update(plaintextPassword, 'utf8'),
+      cipher.final()
+    ])
+    const tagBuf = cipher.getAuthTag()
 
     const wrappedKeyBuf = publicEncrypt(
       {
         key: publicKeyPem,
-        oaepHash: "sha512",
-        padding: constants.RSA_PKCS1_OAEP_PADDING,
+        oaepHash: 'sha512',
+        padding: constants.RSA_PKCS1_OAEP_PADDING
       },
-      aesKey,
-    );
+      aesKey
+    )
 
     const envelope: EncryptedPasswordEnvelope = {
-      wrapped_key: wrappedKeyBuf.toString("base64"),
-      iv: iv.toString("base64"),
-      ciphertext: ciphertextBuf.toString("base64"),
-      tag: tagBuf.toString("base64"),
-    };
+      wrapped_key: wrappedKeyBuf.toString('base64'),
+      iv: iv.toString('base64'),
+      ciphertext: ciphertextBuf.toString('base64'),
+      tag: tagBuf.toString('base64')
+    }
 
-    return JSON.stringify(envelope);
+    return JSON.stringify(envelope)
   } finally {
-    aesKey.fill(0);
-    iv.fill(0);
+    aesKey.fill(0)
+    iv.fill(0)
   }
 }
