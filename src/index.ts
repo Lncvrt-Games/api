@@ -1105,7 +1105,9 @@ app.get('/launcher/download', context => launcherDownloadHandler(context), {
       t.String({
         hide: true
       })
-    )
+    ),
+    requester: t.Optional(t.String()),
+    clientversion: t.Optional(t.String())
   })
 })
 app.get('/launcher/loader/latest', launcherLoaderLatestHandler, {

@@ -9,21 +9,22 @@
   "dependencies": {
     "@elysiajs/cors": "1.4.3",
     "@elysiajs/swagger": "1.3.1",
-    "axios": "1.21.1",
+    "axios": "1.22.0",
     "bcryptjs": "3.0.3",
     "dotenv": "18.0.10",
     "drizzle-orm": "0.45.4",
-    "elysia": "1.4.32",
-    "image-size": "2.2.0",
-    "mysql2": "3.25.0",
-    "nodemailer": "10.6.1",
+    "elysia": "1.4.34",
+    "image-size": "2.4.0",
+    "mysql2": "3.27.0",
+    "nodemailer": "10.6.8",
+    "semver-ts": "1.0.3",
     "sharp": "0.35.6",
     "validator": "13.15.35"
   },
   "devDependencies": {
     "@types/nodemailer": "8.0.2",
     "@types/validator": "13.15.11",
-    "bun-types": "1.4.5"
+    "bun-types": "1.5.0"
   },
   "module": "src/index.js"
 }

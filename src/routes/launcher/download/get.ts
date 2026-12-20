@@ -7,11 +7,21 @@ import {
 } from '../../../lib/util'
 import { eq, sql } from 'drizzle-orm'
 import path from 'node:path'
+import { lte } from 'semver-ts'
 
 export const handler = async (context: Context) => {
   const dbResult = getDatabaseConnection(0)
   if (!dbResult) return jsonResponse({ success: false, data: null }, 400)
   const { connection, db } = dbResult
+
+  const requester =
+    typeof context.headers.requester === 'string'
+      ? context.headers.requester
+      : undefined
+  const clientVersion =
+    typeof context.headers.clientversion === 'string'
+      ? context.headers.clientversion
+      : undefined
 
   const versionId = context.query.versionId
   const modId = context.query.modId
@@ -77,7 +87,12 @@ export const handler = async (context: Context) => {
       success: true,
       data: {
         url,
-        hash: result[0].hash,
+        hash:
+          requester == 'LncvrtGamesLauncherClient' &&
+          clientVersion &&
+          lte('1.10.1', clientVersion)
+            ? result[0].hash.split(':')[1]
+            : result[0].hash,
         fileName: path.basename(result[0].path)
       },
       message: null
