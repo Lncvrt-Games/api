@@ -1051,6 +1051,7 @@ app.get('/launcher/versions', context => launcherVersionsHandler(context), {
       })
     ),
     clientplatform: t.Optional(t.String()),
+    clientversion: t.Optional(t.String()),
     authorization: t.Optional(t.String())
   })
 })

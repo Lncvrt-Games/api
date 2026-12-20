@@ -1,7 +1,8 @@
 import { games, launcherVersionManifest } from '../../../lib/tables'
-import { and, asc, desc, eq } from 'drizzle-orm'
+import { asc, desc, eq } from 'drizzle-orm'
 import { getDatabaseConnection, jsonResponse } from '../../../lib/util'
 import { Context } from 'elysia'
+import { lte, valid } from 'semver-ts'
 
 export const handler = async (context: Context) => {
   const dbResult = getDatabaseConnection(0)
@@ -12,14 +13,25 @@ export const handler = async (context: Context) => {
     )
   const { connection, db } = dbResult
 
-  const authorization =
-    context.headers.authorization?.trim() == '' ||
-    context.headers.authorization == null
-      ? null
-      : context.headers.authorization
-  const clientplatform = context.headers.clientplatform
-  const platform = clientplatform?.split('-')[0]
-  const arch = clientplatform?.split('-')[1]
+  // const authorization =
+  //   context.headers.authorization?.trim() == '' ||
+  //   context.headers.authorization == null
+  //     ? null
+  //     : context.headers.authorization
+  const clientPlatform =
+    typeof context.headers.clientplatform === 'string'
+      ? context.headers.clientplatform
+      : undefined
+  const clientVersion =
+    typeof context.headers.clientversion === 'string'
+      ? context.headers.clientversion
+      : undefined
+  const platform = clientPlatform?.split('-')[0]
+  const arch = clientPlatform?.split('-')[1]
+  const legacyClient =
+    clientVersion !== undefined &&
+    valid(clientVersion) !== null &&
+    lte(clientVersion, '1.10.1')
 
   let showAll = false
   if (!platform || !arch) showAll = true
@@ -100,6 +112,7 @@ export const handler = async (context: Context) => {
       game: launcherVersionManifest.game,
       versionName: launcherVersionManifest.versionName,
       downloads: launcherVersionManifest.downloads,
+      subfolders: launcherVersionManifest.subfolders,
       executables: launcherVersionManifest.executables,
       modSupportDownloads: launcherVersionManifest.modSupportDownloads,
       place: launcherVersionManifest.place,
@@ -116,14 +129,19 @@ export const handler = async (context: Context) => {
     .execute()
 
   const versions = versionsRaw
+    .filter(v => !(legacyClient && v.subfolders != null))
     .map(v => {
       const downloads: Record<string, number> = JSON.parse(v.downloads)
+      const subfolders: Record<string, number> | undefined = v.subfolders
+        ? JSON.parse(v.subfolders) ?? undefined
+        : undefined
       const executables: (string | null)[] = JSON.parse(v.executables)
       const modSupportDownload: Record<string, number> = JSON.parse(
         v.modSupportDownloads
       )
 
       let download: string | undefined = undefined
+      let subfolder: string | undefined = undefined
       let executable: string | null | undefined = undefined
 
       if (platformsToShow) {
@@ -136,6 +154,15 @@ export const handler = async (context: Context) => {
             break
           }
         }
+
+        if (subfolders) {
+          for (const key of platformsToShow) {
+            if (Object.prototype.hasOwnProperty.call(subfolders, key)) {
+              subfolder = key
+              break
+            }
+          }
+        }
       }
 
       const { versionName, ...rest } = v
@@ -144,12 +171,17 @@ export const handler = async (context: Context) => {
         executables: platformsToShow ? undefined : executables,
         executable: platformsToShow ? executable : undefined,
         downloads: platformsToShow ? undefined : downloads,
+        subfolders: platformsToShow ? undefined : subfolders,
         modSupportDownloads: platformsToShow ? undefined : modSupportDownload,
         download: platformsToShow
           ? download
             ? downloads[download]
             : undefined
           : undefined,
+        subfolder:
+          platformsToShow && subfolder && subfolders
+            ? subfolders[subfolder]
+            : undefined,
         modSupportDownload: platformsToShow
           ? download
             ? modSupportDownload[download]

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Dec 20, 2026 at 08:20 PM
+-- Generation Time: Dec 20, 2026 at 11:07 PM
 -- Server version: 11.8.6-MariaDB-5ubuntu0.1 from Ubuntu
 -- PHP Version: 8.5.4
 
@@ -77,6 +77,7 @@ CREATE TABLE `launcherversionmanifest` (
   `displayName` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `versionName` text NOT NULL,
   `downloads` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '{}',
+  `subfolders` text DEFAULT NULL,
   `executables` text NOT NULL DEFAULT '[]',
   `modSupportDownloads` text NOT NULL DEFAULT '{}',
   `releaseDate` bigint(20) NOT NULL,

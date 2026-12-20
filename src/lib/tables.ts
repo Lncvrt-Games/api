@@ -39,6 +39,7 @@ export const launcherVersionManifest = mysqlTable('launcherversionmanifest', {
   displayName: text('displayName').notNull(),
   versionName: text('versionName').notNull(),
   downloads: text('downloads').default('{}').notNull(),
+  subfolders: text('subfolders'),
   executables: text('executables').default('[]').notNull(),
   modSupportDownloads: text('modSupportDownloads').default('{}').notNull(),
   releaseDate: bigint('releaseDate', { mode: 'number' }).notNull(),

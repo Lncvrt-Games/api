@@ -7,7 +7,7 @@ import {
 } from '../../../lib/util'
 import { eq, sql } from 'drizzle-orm'
 import path from 'node:path'
-import { lte } from 'semver-ts'
+import { lte, valid } from 'semver-ts'
 
 export const handler = async (context: Context) => {
   const dbResult = getDatabaseConnection(0)
@@ -89,7 +89,8 @@ export const handler = async (context: Context) => {
         url,
         hash:
           requester == 'LncvrtGamesLauncherClient' &&
-          clientVersion &&
+          clientVersion !== undefined &&
+          valid(clientVersion) !== null &&
           lte('1.10.1', clientVersion)
             ? result[0].hash.split(':')[1]
             : result[0].hash,
