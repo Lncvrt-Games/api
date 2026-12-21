@@ -1050,9 +1050,8 @@ app.get('/launcher/versions', context => launcherVersionsHandler(context), {
         hide: true
       })
     ),
-    clientplatform: t.Optional(t.String()),
-    clientversion: t.Optional(t.String()),
-    authorization: t.Optional(t.String())
+    clientplatform: t.Optional(t.String())
+    // authorization: t.Optional(t.String())
   })
 })
 app.get('/launcher/latest', launcherLatestHandler, {
@@ -1106,9 +1105,7 @@ app.get('/launcher/download', context => launcherDownloadHandler(context), {
       t.String({
         hide: true
       })
-    ),
-    requester: t.Optional(t.String()),
-    clientversion: t.Optional(t.String())
+    )
   })
 })
 app.get('/launcher/loader/latest', launcherLoaderLatestHandler, {

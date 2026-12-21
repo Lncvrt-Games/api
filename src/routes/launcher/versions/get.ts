@@ -22,16 +22,8 @@ export const handler = async (context: Context) => {
     typeof context.headers.clientplatform === 'string'
       ? context.headers.clientplatform
       : undefined
-  const clientVersion =
-    typeof context.headers.clientversion === 'string'
-      ? context.headers.clientversion
-      : undefined
   const platform = clientPlatform?.split('-')[0]
   const arch = clientPlatform?.split('-')[1]
-  const legacyClient =
-    clientVersion !== undefined &&
-    valid(clientVersion) !== null &&
-    lte(clientVersion, '1.10.1')
 
   let showAll = false
   if (!platform || !arch) showAll = true
@@ -129,7 +121,6 @@ export const handler = async (context: Context) => {
     .execute()
 
   const versions = versionsRaw
-    .filter(v => !(legacyClient && v.subfolders != null))
     .map(v => {
       const downloads: Record<string, number> = JSON.parse(v.downloads)
       const subfolders: Record<string, number> | undefined = v.subfolders

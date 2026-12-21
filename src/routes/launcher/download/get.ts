@@ -14,15 +14,6 @@ export const handler = async (context: Context) => {
   if (!dbResult) return jsonResponse({ success: false, data: null }, 400)
   const { connection, db } = dbResult
 
-  const requester =
-    typeof context.headers.requester === 'string'
-      ? context.headers.requester
-      : undefined
-  const clientVersion =
-    typeof context.headers.clientversion === 'string'
-      ? context.headers.clientversion
-      : undefined
-
   const versionId = context.query.versionId
   const modId = context.query.modId
   const downloadId = context.query.downloadId
@@ -87,13 +78,7 @@ export const handler = async (context: Context) => {
       success: true,
       data: {
         url,
-        hash:
-          requester == 'LncvrtGamesLauncherClient' &&
-          clientVersion !== undefined &&
-          valid(clientVersion) !== null &&
-          lte(clientVersion, '1.10.1')
-            ? result[0].hash.split(':')[1]
-            : result[0].hash,
+        hash: result[0].hash,
         fileName: path.basename(result[0].path)
       },
       message: null
