@@ -91,7 +91,7 @@ export const handler = async (context: Context) => {
           requester == 'LncvrtGamesLauncherClient' &&
           clientVersion !== undefined &&
           valid(clientVersion) !== null &&
-          lte('1.10.1', clientVersion)
+          lte(clientVersion, '1.10.1')
             ? result[0].hash.split(':')[1]
             : result[0].hash,
         fileName: path.basename(result[0].path)
