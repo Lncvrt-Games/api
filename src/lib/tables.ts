@@ -28,6 +28,7 @@ export const users = mysqlTable('users', {
 export const games = mysqlTable('games', {
   id: bigint('id', { mode: 'number' }).primaryKey().autoincrement().notNull(),
   name: text('name').notNull(),
+  icon: int('icon'),
   official: boolean('official').default(false).notNull(),
   verified: boolean('verified').default(false).notNull(),
   developer: varchar('developer', { length: 32 }),

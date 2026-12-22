@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Dec 20, 2026 at 11:07 PM
+-- Generation Time: Dec 22, 2026 at 05:26 AM
 -- Server version: 11.8.6-MariaDB-5ubuntu0.1 from Ubuntu
 -- PHP Version: 8.5.4
 
@@ -45,6 +45,7 @@ CREATE TABLE `files` (
 CREATE TABLE `games` (
   `id` bigint(20) NOT NULL,
   `name` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `icon` int(11) DEFAULT NULL,
   `official` tinyint(1) NOT NULL DEFAULT 0,
   `verified` tinyint(1) NOT NULL DEFAULT 0,
   `developer` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
