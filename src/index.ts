@@ -176,6 +176,8 @@ setInterval(async () => {
     Timestamp: time,
     PosX: posX
   }
+  const cutoff = time - 60_000
+  multiplayerBerries = multiplayerBerries.filter(b => b.Timestamp >= cutoff)
   multiplayerBerries.push(data)
 
   for (const multiplayerClientInfo of multiplayerClients) {
@@ -213,6 +215,7 @@ app.ws('/ws', {
         if (!multiplayerInfo) return
         const index = multiplayerClients.findIndex(client => client.Id == ws.id)
         if (index === -1) return
+        multiplayerBerries = multiplayerBerries.filter(b => b.Id !== message.id)
         for (const multiplayerClientInfo of multiplayerClients) {
           if (ws.id == multiplayerClientInfo.Id) continue
           const client = Array.from(clients).find(
@@ -310,6 +313,52 @@ app.ws('/ws', {
           if (!client) continue
           client.send({
             type: 'multiplayer_player_leave',
+            id: multiplayerInfo.UserID
+          })
+        }
+      } else if (
+        message.type == 'multiplayer_stats' &&
+        message.scoreDelta !== undefined &&
+        message.attemptsDelta !== undefined
+      ) {
+        const multiplayerInfo = multiplayerClients.find(
+          client => client.Id == ws.id
+        )
+        if (!multiplayerInfo) return
+        const scoreDelta = Number(message.scoreDelta)
+        const attemptsDelta = Number(message.attemptsDelta)
+        if (
+          !Number.isSafeInteger(scoreDelta) ||
+          !Number.isSafeInteger(attemptsDelta) ||
+          attemptsDelta < 0
+        )
+          return
+        multiplayerData.score += scoreDelta
+        multiplayerData.attempts += attemptsDelta
+        for (const multiplayerClientInfo of multiplayerClients) {
+          const client = Array.from(clients).find(
+            client => client.id === multiplayerClientInfo.Id
+          )
+          if (!client) continue
+          client.send({
+            type: 'multiplayer_global_stats',
+            score: multiplayerData.score,
+            attempts: multiplayerData.attempts
+          })
+        }
+      } else if (message.type == 'multiplayer_player_death') {
+        const multiplayerInfo = multiplayerClients.find(
+          client => client.Id == ws.id
+        )
+        if (!multiplayerInfo) return
+        for (const multiplayerClientInfo of multiplayerClients) {
+          if (ws.id == multiplayerClientInfo.Id) continue
+          const client = Array.from(clients).find(
+            client => client.id === multiplayerClientInfo.Id
+          )
+          if (!client) continue
+          client.send({
+            type: 'multiplayer_player_death',
             id: multiplayerInfo.UserID
           })
         }
@@ -473,6 +522,7 @@ app.ws('/ws', {
 
           players.push({
             id: marketplaceInfo.UserID,
+            userId: marketplaceInfo.UserID,
             username: playerInfo[0].username,
             admin: playerInfo[0].admin,
             timestamp: marketplaceInfo.JoinTimestamp,
@@ -512,7 +562,12 @@ app.ws('/ws', {
           accepted: true,
           denyReason: null,
           players,
-          multiplayerBerries,
+          multiplayerBerries: multiplayerBerries.map(b => ({
+            id: b.Id,
+            berryType: b.Type,
+            posX: b.PosX,
+            timestamp: b.Timestamp
+          })),
           multiplayerData
         })
 
@@ -527,6 +582,7 @@ app.ws('/ws', {
           clientSocket.send({
             type: 'multiplayer_player_join',
             id: userId,
+            userId: userId,
             username: userResult[0].username,
             admin: userResult[0].admin,
             timestamp: time,
