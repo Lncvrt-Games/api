@@ -2,6 +2,89 @@ import { jsonResponse } from '../../../lib/util'
 import { Context } from 'elysia'
 import axios from 'axios'
 
+interface GitHubAsset {
+  id: number
+  name: string
+  browser_download_url: string
+}
+
+interface GitHubRelease {
+  tag_name: string
+  assets: GitHubAsset[]
+}
+
+interface PlatformEntry {
+  url?: string
+  signature?: string
+}
+
+interface UpdaterManifest {
+  version: string
+  notes?: string
+  pub_date?: string
+  platforms?: Record<string, PlatformEntry>
+}
+
+const GITHUB_ASSET_RE =
+  /^https:\/\/api\.github\.com\/repos\/([^/]+)\/([^/]+)\/releases\/assets\/(\d+)$/
+
+let cachedManifest: {
+  key: string
+  expiresAt: number
+  data: UpdaterManifest
+} | null = null
+
+function parseSemver (version: string): [number, number, number] {
+  const cleaned = version.trim().replace(/^v/i, '').split('-')[0]
+  const parts = cleaned.split('.').map(n => Number.parseInt(n, 10) || 0)
+  return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0]
+}
+
+function compareSemver (a: string, b: string): number {
+  const pa = parseSemver(a)
+  const pb = parseSemver(b)
+  for (let i = 0; i < 3; i++) {
+    if (pa[i] !== pb[i]) return pa[i] - pb[i]
+  }
+  return 0
+}
+
+function normalizePlatformsForRequest (
+  platforms: Record<string, PlatformEntry>,
+  target?: string,
+  arch?: string,
+  currentVersion?: string
+): Record<string, PlatformEntry> {
+  const normalized: Record<string, PlatformEntry> = { ...platforms }
+
+  for (const [key, entry] of Object.entries(platforms)) {
+    const darwinMatch = key.match(/^darwin-(.+?)(-app)?$/)
+    if (darwinMatch) {
+      const aliasKey = `macos-${darwinMatch[1]}`
+      if (!normalized[aliasKey]) {
+        normalized[aliasKey] = entry
+      }
+    }
+  }
+
+  const isV110OrNewer =
+    currentVersion !== undefined && compareSemver(currentVersion, '1.10.0') >= 0
+
+  if (isV110OrNewer && target && !target.includes('-') && arch) {
+    const osKey = target === 'darwin' ? 'macos' : target
+    const combined = `${osKey}-${arch}`
+    const source =
+      normalized[combined] ??
+      normalized[`${target}-${arch}`] ??
+      normalized[`${target}-${arch}-app`]
+    if (source) {
+      normalized[combined] = source
+    }
+  }
+
+  return normalized
+}
+
 export const handler = async (context: Context) => {
   const target =
     typeof context.query.target === 'string' ? context.query.target : undefined
@@ -12,45 +95,67 @@ export const handler = async (context: Context) => {
       ? context.query.currentVersion
       : undefined
 
-  const request = await axios.get(
+  const cacheKey = `${target ?? ''}|${arch ?? ''}|${currentVersion ?? ''}`
+  const now = Date.now()
+  if (
+    cachedManifest &&
+    cachedManifest.key === cacheKey &&
+    cachedManifest.expiresAt > now
+  ) {
+    return jsonResponse(cachedManifest.data)
+  }
+
+  const latestJsonRes = await axios.get<UpdaterManifest>(
     'https://github.com/Lncvrt-Games/launcher/releases/latest/download/latest.json'
   )
-  const updateData = request.data
+  const updateData: UpdaterManifest = structuredClone(latestJsonRes.data)
 
-  if (!currentVersion || !target) {
-    return jsonResponse(updateData)
-  }
-
-  let platTarget = (
-    target.split('-')[0] == 'linux' && arch ? target + '-' + arch : target
+  const releaseRes = await axios.get<GitHubRelease>(
+    'https://api.github.com/repos/Lncvrt-Games/launcher/releases/latest'
   )
-    .replace('win-', 'windows-')
-    .replace('macos', 'darwin')
-    .replace('x64', 'x86_64')
-    .replace('arm64', 'aarch64')
-    .replace('redhat', 'rpm')
-    .replace('fedora', 'rpm')
-    .replace('debian', 'deb')
 
-  if (platTarget.includes('-rpm-')) {
-    platTarget = platTarget.replace('-rpm-', '-')
-    platTarget += '-rpm'
+  const assetById = new Map<string, string>()
+  const assetByName = new Map<string, string>()
+  for (const asset of releaseRes.data?.assets ?? []) {
+    assetById.set(String(asset.id), asset.browser_download_url)
+    assetByName.set(asset.name, asset.browser_download_url)
   }
 
-  if (platTarget.includes('-deb-')) {
-    platTarget = platTarget.replace('-deb-', '-')
-    platTarget += '-deb'
+  if (updateData?.platforms && typeof updateData.platforms === 'object') {
+    for (const platform of Object.values(updateData.platforms)) {
+      if (!platform?.url) continue
+
+      const match = platform.url.match(GITHUB_ASSET_RE)
+      if (match) {
+        const mapped = assetById.get(match[3])
+        if (mapped) {
+          platform.url = mapped
+          continue
+        }
+      }
+
+      const filename = platform.url.split('/').pop()
+      if (filename) {
+        const mapped = assetByName.get(filename)
+        if (mapped) {
+          platform.url = mapped
+        }
+      }
+    }
+
+    updateData.platforms = normalizePlatformsForRequest(
+      updateData.platforms,
+      target,
+      arch,
+      currentVersion
+    )
   }
 
-  const downloadData = updateData.platforms[platTarget]
+  cachedManifest = {
+    key: cacheKey,
+    expiresAt: now + 60_000,
+    data: updateData
+  }
 
-  return jsonResponse({
-    version: updateData.version,
-    notes: updateData.notes,
-    pub_date: updateData.pub_date,
-    url: downloadData
-      ? (await axios.get(downloadData.url)).data.browser_download_url
-      : null,
-    signature: downloadData?.signature ?? null
-  })
+  return jsonResponse(updateData)
 }
