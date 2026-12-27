@@ -67,7 +67,7 @@ export const handler = async (context: Context) => {
 
   const url =
     result[0].host == 1
-      ? 'https://github.com/' + result[0].path
+      ? result[0].path
       : `https://github.com/Lncvrt/lncvrt-games-artifacts/releases/download/${
           result[0].hash.split(':')[1]
         }/${path.basename(result[0].path.replace(' ', '.'))}`
