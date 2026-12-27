@@ -7,7 +7,6 @@ import {
 } from '../../../lib/util'
 import { eq, sql } from 'drizzle-orm'
 import path from 'node:path'
-import { lte, valid } from 'semver-ts'
 
 export const handler = async (context: Context) => {
   const dbResult = getDatabaseConnection(0)
@@ -34,7 +33,7 @@ export const handler = async (context: Context) => {
   }
 
   const result = await db
-    .select({ path: files.path, hash: files.hash, host: files.host })
+    .select()
     .from(files)
     .where(eq(downloadId ? files.id : files.path, downloadId ?? downloadPath))
     .execute()
@@ -79,9 +78,12 @@ export const handler = async (context: Context) => {
     return jsonResponse({
       success: true,
       data: {
+        id: result[0].id,
         url,
+        fileName: path.basename(result[0].path),
         hash: result[0].hash,
-        fileName: path.basename(result[0].path)
+        size: result[0].size,
+        mimeType: result[0].mimeType
       },
       message: null
     })
