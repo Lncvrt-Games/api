@@ -66,6 +66,11 @@ import { handler as geometryRaysAccountSaveGetHandler } from './routes/geometry-
 import { handler as geometryRaysAccountSavePostHandler } from './routes/geometry-rays/account/save/post'
 import { handler as geometryRaysVoteLevelGetHandler } from './routes/geometry-rays/vote-level/get'
 
+import {
+  newgroundsInfoHandler,
+  newgroundsInfoSchema
+} from './routes/newgrounds/info/get'
+
 dotenv.config({ quiet: true })
 
 const intNotStr = (name: string) => {
@@ -2132,6 +2137,7 @@ app.get(
     })
   }
 )
+app.get('/newgrounds/info/:id', newgroundsInfoHandler, newgroundsInfoSchema)
 
 app.listen(3342)
 
