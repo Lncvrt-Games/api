@@ -1,21 +1,25 @@
 import { gamesDb } from '../../../lib/db'
 import { launcherUpdates } from '../../../lib/tables'
 import { desc } from 'drizzle-orm'
-import { generateSignature } from '../../../lib/util'
+import { defineRoute } from '../../../lib/route'
+import { PlainText } from '../../../lib/schemas'
 
-export const handler = async () => {
-  const version = await gamesDb
-    .select({
-      version: launcherUpdates.version
-    })
-    .from(launcherUpdates)
-    .orderBy(desc(launcherUpdates.id))
-    .limit(1)
+export const route = defineRoute(
+  'get',
+  '/latest',
+  {
+    detail: {
+      description: 'The endpoint for getting the latest launcher version.'
+    },
+    response: { 200: PlainText('The version') }
+  },
+  async () => {
+    const [latest] = await gamesDb
+      .select({ version: launcherUpdates.version })
+      .from(launcherUpdates)
+      .orderBy(desc(launcherUpdates.id))
+      .limit(1)
 
-  return new Response(version[0].version, {
-    headers: {
-      'Content-Type': 'text/plain',
-      'X-Signature': generateSignature(version[0].version)
-    }
-  })
-}
+    return latest.version
+  }
+)

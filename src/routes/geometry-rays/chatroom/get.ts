@@ -1,12 +1,25 @@
 import axios from 'axios'
-import { success } from '../../../lib/util'
+import { defineRoute } from '../../../lib/route'
+import { Failure, Success } from '../../../lib/schemas'
+import { t } from 'elysia'
 
-export const handler = async () => {
-  const request = await axios.get(
-    'https://georays.puppet57.xyz/php-code/get-chats.php'
-  )
-  return success(
-    request.data
+const ChatMessage = t.Object({ username: t.String(), content: t.String() })
+
+export const route = defineRoute(
+  'get',
+  '/chatroom',
+  {
+    detail: {
+      description: 'The endpoint to get Geometry Rays chatroom messages',
+      tags: ['Geometry Rays', 'Chatroom']
+    },
+    response: { 200: Success(t.Array(ChatMessage), t.Null()), 502: Failure }
+  },
+  async () => {
+    const request = await axios.get(
+      'https://georays.puppet57.xyz/php-code/get-chats.php'
+    )
+    const messages = request.data
       .trim()
       .split('\n')
       .filter((item: string) => {
@@ -25,5 +38,7 @@ export const handler = async () => {
           content
         }
       })
-  )
-}
+
+    return { success: true as const, message: null, data: messages }
+  }
+)

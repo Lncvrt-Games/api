@@ -1,52 +1,41 @@
-import { RequestContext } from '../../../lib/context'
 import { gamesDb, berryDashDb } from '../../../lib/db'
-import { jsonResponse } from '../../../lib/util'
+import { defineRoute } from '../../../lib/route'
+import { LeaderboardEntry, Success } from '../../../lib/schemas'
 import { berryDashUserData, users } from '../../../lib/tables'
 import { eq } from 'drizzle-orm'
+import { t } from 'elysia'
 
-export const handler = async (context: RequestContext, type: number) => {
-  let request_value = ''
-  if (type == 0) {
-    request_value = 'highScore'
-  } else if (type == 1) {
-    let berryQuery = context.query.berry ? parseInt(context.query.berry, 10) : 0
-    switch (berryQuery) {
-      case 1:
-        request_value = 'totalPoisonBerries'
-        break
-      case 2:
-        request_value = 'totalSlowBerries'
-        break
-      case 3:
-        request_value = 'totalUltraBerries'
-        break
-      case 4:
-        request_value = 'totalSpeedyBerries'
-        break
-      case 5:
-        request_value = 'totalCoinBerries'
-        break
-      case 6:
-        request_value = 'totalRandomBerries'
-        break
-      case 7:
-        request_value = 'totalAntiBerries'
-        break
-      case 8:
-        request_value = 'totalGoldenBerries'
-        break
-      default:
-        request_value = 'totalNormalBerries'
-        break
-    }
-  } else if (type != 2 && type != 3 && type != 4) {
-    return jsonResponse({
-      success: false,
-      message: 'Invalid Type',
-      data: null
-    })
+const intNotStr = (name: string) =>
+  `\n\n**The type for parameter \`${name}\` is actually a \`number\`, but it shows as a \`string\` here.**`
+
+const leaderboardResponse = {
+  200: Success(t.Array(LeaderboardEntry), t.Null())
+}
+
+const berryRequestValue = (berry: number) => {
+  switch (berry) {
+    case 1:
+      return 'totalPoisonBerries'
+    case 2:
+      return 'totalSlowBerries'
+    case 3:
+      return 'totalUltraBerries'
+    case 4:
+      return 'totalSpeedyBerries'
+    case 5:
+      return 'totalCoinBerries'
+    case 6:
+      return 'totalRandomBerries'
+    case 7:
+      return 'totalAntiBerries'
+    case 8:
+      return 'totalGoldenBerries'
+    default:
+      return 'totalNormalBerries'
   }
+}
 
+const loadLeaderboard = async (type: number, requestValue: string) => {
   const userList = await gamesDb
     .select({
       username: users.username,
@@ -71,7 +60,7 @@ export const handler = async (context: RequestContext, type: number) => {
     }
   })
 
-  let mapped = []
+  const mapped = []
   for (const row of completeUserList) {
     const savedata = row.saveData ? JSON.parse(row.saveData) : null
     if (!savedata) continue
@@ -98,7 +87,7 @@ export const handler = async (context: RequestContext, type: number) => {
     } else if (type === 3) {
       value = parseInt(String(row.legacyHighScore ?? 0), 10)
     } else {
-      value = parseInt(savedata.gameStore?.[request_value] ?? 0, 10)
+      value = parseInt(savedata.gameStore?.[requestValue] ?? 0, 10)
     }
     if (value <= 0) continue
 
@@ -120,9 +109,77 @@ export const handler = async (context: RequestContext, type: number) => {
     })
   }
 
-  return jsonResponse({
-    success: true,
-    message: null,
-    data: mapped.sort((a, b) => b.value - a.value)
-  })
+  return mapped.sort((a, b) => b.value - a.value)
 }
+
+const leaderboardRoutes = (
+  [
+    [0, 'score'],
+    [2, 'coin'],
+    [3, 'legacy'],
+    [4, 'total']
+  ] as const
+).map(([type, name]) =>
+  defineRoute(
+    'get',
+    `/leaderboard/${name}`,
+    {
+      detail: {
+        description: `The endpoint for getting the ${name} leaderboards.`,
+        tags: ['Leaderboards']
+      },
+      response: leaderboardResponse
+    },
+    async () => ({
+      success: true as const,
+      message: null,
+      data: await loadLeaderboard(type, 'highScore')
+    })
+  )
+)
+
+export const routes = [
+  ...leaderboardRoutes,
+  defineRoute(
+    'get',
+    '/leaderboard/berry',
+    {
+      detail: {
+        description:
+          'The endpoint for getting the berry leaderboards.' +
+          intNotStr('berry'),
+        tags: ['Leaderboards']
+      },
+      query: t.Object({
+        berry: t.String({
+          examples: ['0', '1', '2', '3', '4', '5', '6', '7', '8']
+        })
+      }),
+      response: leaderboardResponse
+    },
+    async ({ query }) => ({
+      success: true as const,
+      message: null,
+      data: await loadLeaderboard(
+        1,
+        berryRequestValue(query.berry ? parseInt(query.berry, 10) : 0)
+      )
+    })
+  )
+]
+
+export const legacyRoutes = ['score', 'berry', 'coin', 'legacy', 'total'].map(
+  name =>
+    defineRoute(
+      'get',
+      `/leaderboards/${name}`,
+      {
+        detail: { hide: true },
+        response: { 302: t.Null() }
+      },
+      ({ query, redirect }) =>
+        redirect(
+          `/api/berrydash/leaderboard/${name}?${new URLSearchParams(query)}`
+        )
+    )
+)

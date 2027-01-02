@@ -1,7 +1,7 @@
 import { Elysia } from 'elysia'
 import { cors } from '@elysiajs/cors'
 import openapi from '@elysiajs/openapi'
-import { jsonResponse } from './lib/util'
+import { signResponse } from './lib/route'
 import { websocket } from './websocket'
 import { accountRoutes } from './routes/account'
 import { berryDashRoutes } from './routes/berrydash'
@@ -36,6 +36,7 @@ const app = new Elysia({
       }
     })
   )
+  .mapResponse(({ responseValue, set }) => signResponse(responseValue, set))
   .use(websocket)
   .use(verifyCodeRoutes)
   .use(miscRoutes)
@@ -46,16 +47,15 @@ const app = new Elysia({
   .use(newgroundsRoutes)
   .all(
     '*',
-    () =>
-      jsonResponse(
-        {
-          success: false,
-          message:
-            'No endpoint found (are you using the correct request method?)',
-          data: null
-        },
-        404
-      ),
+    ({ set }) => {
+      set.status = 404
+      return {
+        success: false,
+        message:
+          'No endpoint found (are you using the correct request method?)',
+        data: null
+      }
+    },
     { detail: { hide: true } }
   )
 

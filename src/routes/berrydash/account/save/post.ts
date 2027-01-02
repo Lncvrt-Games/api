@@ -1,56 +1,65 @@
-import { RequestContext } from '../../../../lib/context'
 import { gamesDb, berryDashDb } from '../../../../lib/db'
-import { getClientIp, jsonResponse } from '../../../../lib/util'
+import { defineRoute } from '../../../../lib/route'
+import { MessageFailure, SessionHeaders } from '../../../../lib/schemas'
+import { getClientIp } from '../../../../lib/util'
 import { checkAuthorization } from '../../../../lib/auth'
 import { berryDashUserData } from '../../../../lib/tables'
+import { t } from 'elysia'
 
-type Body = {
-  saveData: string
-}
+export const route = defineRoute(
+  'post',
+  '/account/save',
+  {
+    detail: {
+      description:
+        "The endpoint for overwriting the account's save file on the server.",
+      tags: ['Berry Dash', 'Accounts']
+    },
+    body: t.Object({ saveData: t.String() }),
+    headers: SessionHeaders,
+    response: {
+      200: t.Object({ success: t.Literal(true), message: t.String() }),
+      400: MessageFailure,
+      401: MessageFailure
+    }
+  },
+  async context => {
+    const ip = getClientIp(context)
+    const authorizationToken = context.headers.authorization
+    const authResult = await checkAuthorization(authorizationToken, gamesDb, ip)
+    if (!authResult.valid) {
+      context.set.status = 401
+      return { success: false as const, message: 'Unauthorized' }
+    }
+    const userId = authResult.id
 
-export const handler = async (context: RequestContext) => {
-  const ip = getClientIp(context)
-  const authorizationToken = context.headers.authorization
-  const authResult = await checkAuthorization(
-    authorizationToken as string,
-    gamesDb,
-    ip
-  )
-  if (!authResult.valid) {
-    return jsonResponse({ success: false, message: 'Unauthorized' }, 401)
-  }
-  const userId = authResult.id
+    let userSaveData: any = {}
+    try {
+      userSaveData = JSON.parse(atob(context.body.saveData))
+      if (userSaveData.account) delete userSaveData.account
+    } catch {
+      context.set.status = 400
+      return { success: false as const, message: "Couldn't parse save data" }
+    }
 
-  const body = context.body as Body
+    const serializedSaveData = JSON.stringify(userSaveData)
 
-  let userSaveData: any = {}
-  try {
-    userSaveData = JSON.parse(atob(body.saveData))
-    if (userSaveData.account) delete userSaveData.account
-  } catch {
-    return jsonResponse(
-      { success: false, message: "Couldn't parse save data" },
-      400
-    )
-  }
-
-  const serializedSaveData = JSON.stringify(userSaveData)
-
-  await berryDashDb
-    .insert(berryDashUserData)
-    .values({
-      id: userId,
-      saveData: serializedSaveData
-    })
-    .onDuplicateKeyUpdate({
-      set: {
+    await berryDashDb
+      .insert(berryDashUserData)
+      .values({
+        id: userId,
         saveData: serializedSaveData
-      }
-    })
-    .execute()
+      })
+      .onDuplicateKeyUpdate({
+        set: {
+          saveData: serializedSaveData
+        }
+      })
+      .execute()
 
-  return jsonResponse({
-    success: true,
-    message: 'Successfully saved account data'
-  })
-}
+    return {
+      success: true as const,
+      message: 'Successfully saved account data'
+    }
+  }
+)

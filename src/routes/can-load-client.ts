@@ -1,4 +1,6 @@
-import { RequestContext } from '../lib/context'
+import { defineRoute } from '../lib/route'
+import { PlainText } from '../lib/schemas'
+import { t } from 'elysia'
 import {
   isAllowedBerryDashDatabaseVersion,
   isAllowedBerryDashVersion,
@@ -12,40 +14,39 @@ import {
   isLatestGRLEVersion
 } from '../lib/geometryrayslncvrtedition'
 
-export const handler = async ({ request, set }: RequestContext) => {
-  set.headers['Content-Type'] = 'text/plain'
-  const requester = request.headers.get('Requester') ?? '0'
-  const clientVersion = request.headers.get('ClientVersion') ?? '0'
+const BERRY_DASH_ALLOWED_VERSIONS = ['1.0.0', '1.1.0']
 
-  if (requester === 'BerryDashGodotClient') {
-    const allowedVersions = ['1.0.0', '1.1.0']
+export const route = defineRoute(
+  'get',
+  '/can-load-client',
+  {
+    headers: t.Object({
+      requester: t.Optional(t.String()),
+      clientversion: t.Optional(t.String())
+    }),
+    response: { 200: PlainText('A status code for the client') }
+  },
+  ({ headers }) => {
+    const requester = headers.requester ?? '0'
+    const clientVersion = headers.clientversion ?? '0'
 
-    let permissions = 'all'
-
-    if (allowedVersions.indexOf(clientVersion) !== -1) {
-      permissions = 'all'
-    } else {
-      permissions = 'client'
+    if (requester === 'BerryDashGodotClient') {
+      const permissions = BERRY_DASH_ALLOWED_VERSIONS.includes(clientVersion)
+        ? 'all'
+        : 'client'
+      return `${permissions};${BERRY_DASH_ALLOWED_VERSIONS.at(-1)}`
     }
-
-    return permissions + ';' + allowedVersions[allowedVersions.length - 1]
-  } else if (requester === 'GeometryRaysLEClient') {
-    if (isLatestGRLEVersion(clientVersion)) return '1'
-    else if (isBetaGRLEVersion(clientVersion)) return '4'
-    else if (
-      isAllowedGRLEVersion(clientVersion) &&
-      isAllowedGRLEDatabaseVersion(clientVersion)
-    )
-      return '2'
-    else if (isAllowedGRLEVersion(clientVersion)) return '3'
-    else return '-1'
-  } else if (isLatestBerryDashVersion(clientVersion)) return '1'
-  else if (isBetaBerryDashVersion(clientVersion)) return '4'
-  else if (
-    isAllowedBerryDashVersion(clientVersion) &&
-    isAllowedBerryDashDatabaseVersion(clientVersion)
-  )
-    return '2'
-  else if (isAllowedBerryDashVersion(clientVersion)) return '3'
-  return '-1'
-}
+    if (requester === 'GeometryRaysLEClient') {
+      if (isLatestGRLEVersion(clientVersion)) return '1'
+      if (isBetaGRLEVersion(clientVersion)) return '4'
+      if (isAllowedGRLEVersion(clientVersion))
+        return isAllowedGRLEDatabaseVersion(clientVersion) ? '2' : '3'
+      return '-1'
+    }
+    if (isLatestBerryDashVersion(clientVersion)) return '1'
+    if (isBetaBerryDashVersion(clientVersion)) return '4'
+    if (isAllowedBerryDashVersion(clientVersion))
+      return isAllowedBerryDashDatabaseVersion(clientVersion) ? '2' : '3'
+    return '-1'
+  }
+)

@@ -15,29 +15,6 @@ export const generateSignature = (body: string) => {
   return sign(null, Buffer.from(body), privateKey).toString('base64')
 }
 
-export const jsonResponse = (data: any, status = 200) => {
-  const body = JSON.stringify(data)
-
-  return new Response(body, {
-    status,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Signature': generateSignature(body)
-    }
-  })
-}
-
-export const success = (data: unknown = null, message: string | null = null) =>
-  jsonResponse({ success: true, message, data })
-
-export const failure = (message: string, status = 400) =>
-  jsonResponse({ success: false, message, data: null }, status)
-
-export const errorResponse = (code: string | number) =>
-  code === 'VALIDATION' || code === 'PARSE'
-    ? failure('Invalid request', 400)
-    : failure('Internal server error', 500)
-
 export const permRedirect = (url: string) =>
   new Response(null, {
     status: 301,

@@ -19,6 +19,13 @@ export const MessageFailure = t.Object({
   message: t.String()
 })
 
+export const Done = t.Object({ success: t.Literal(true), message: t.Null() })
+
+export const NewSession = Success(
+  t.String({ description: 'The new session token' }),
+  t.Null()
+)
+
 export const PlainText = (description: string) => t.String({ description })
 
 export const Png = (description: string) => ({

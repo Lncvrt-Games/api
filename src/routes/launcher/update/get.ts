@@ -1,5 +1,6 @@
-import { RequestContext } from '../../../lib/context'
-import { jsonResponse } from '../../../lib/util'
+import { defineRoute } from '../../../lib/route'
+import { UpdaterManifest as UpdaterManifestSchema } from '../../../lib/schemas'
+import { t } from 'elysia'
 import axios from 'axios'
 
 interface GitHubAsset {
@@ -85,77 +86,87 @@ function normalizePlatformsForRequest (
   return normalized
 }
 
-export const handler = async (context: RequestContext) => {
-  const target =
-    typeof context.query.target === 'string' ? context.query.target : undefined
-  const arch =
-    typeof context.query.arch === 'string' ? context.query.arch : undefined
-  const currentVersion =
-    typeof context.query.currentVersion === 'string'
-      ? context.query.currentVersion
-      : undefined
+export const route = defineRoute(
+  'get',
+  '/update',
+  {
+    detail: {
+      description: "The endpoint for getting the launcher's update data."
+    },
+    query: t.Object({
+      target: t.Optional(t.String()),
+      arch: t.Optional(t.String()),
+      currentVersion: t.Optional(t.String())
+    }),
+    response: { 200: UpdaterManifestSchema }
+  },
+  async ({ query }) => {
+    const target = query.target
+    const arch = query.arch
+    const currentVersion = query.currentVersion
 
-  const cacheKey = `${target ?? ''}|${arch ?? ''}|${currentVersion ?? ''}`
-  const now = Date.now()
-  if (
-    cachedManifest &&
-    cachedManifest.key === cacheKey &&
-    cachedManifest.expiresAt > now
-  ) {
-    return jsonResponse(cachedManifest.data)
-  }
-
-  const latestJsonRes = await axios.get<UpdaterManifest>(
-    'https://github.com/Lncvrt-Games/launcher/releases/latest/download/latest.json'
-  )
-  const updateData: UpdaterManifest = structuredClone(latestJsonRes.data)
-
-  const releaseRes = await axios.get<GitHubRelease>(
-    'https://api.github.com/repos/Lncvrt-Games/launcher/releases/latest'
-  )
-
-  const assetById = new Map<string, string>()
-  const assetByName = new Map<string, string>()
-  for (const asset of releaseRes.data?.assets ?? []) {
-    assetById.set(String(asset.id), asset.browser_download_url)
-    assetByName.set(asset.name, asset.browser_download_url)
-  }
-
-  if (updateData?.platforms && typeof updateData.platforms === 'object') {
-    for (const platform of Object.values(updateData.platforms)) {
-      if (!platform?.url) continue
-
-      const match = platform.url.match(GITHUB_ASSET_RE)
-      if (match) {
-        const mapped = assetById.get(match[3])
-        if (mapped) {
-          platform.url = mapped
-          continue
-        }
-      }
-
-      const filename = platform.url.split('/').pop()
-      if (filename) {
-        const mapped = assetByName.get(filename)
-        if (mapped) {
-          platform.url = mapped
-        }
-      }
+    const cacheKey = `${target ?? ''}|${arch ?? ''}|${currentVersion ?? ''}`
+    const now = Date.now()
+    if (
+      cachedManifest &&
+      cachedManifest.key === cacheKey &&
+      cachedManifest.expiresAt > now
+    ) {
+      return cachedManifest.data
     }
 
-    updateData.platforms = normalizePlatformsForRequest(
-      updateData.platforms,
-      target,
-      arch,
-      currentVersion
+    const latestJsonRes = await axios.get<UpdaterManifest>(
+      'https://github.com/Lncvrt-Games/launcher/releases/latest/download/latest.json'
     )
-  }
+    const updateData: UpdaterManifest = structuredClone(latestJsonRes.data)
 
-  cachedManifest = {
-    key: cacheKey,
-    expiresAt: now + 60_000,
-    data: updateData
-  }
+    const releaseRes = await axios.get<GitHubRelease>(
+      'https://api.github.com/repos/Lncvrt-Games/launcher/releases/latest'
+    )
 
-  return jsonResponse(updateData)
-}
+    const assetById = new Map<string, string>()
+    const assetByName = new Map<string, string>()
+    for (const asset of releaseRes.data?.assets ?? []) {
+      assetById.set(String(asset.id), asset.browser_download_url)
+      assetByName.set(asset.name, asset.browser_download_url)
+    }
+
+    if (updateData?.platforms && typeof updateData.platforms === 'object') {
+      for (const platform of Object.values(updateData.platforms)) {
+        if (!platform?.url) continue
+
+        const match = platform.url.match(GITHUB_ASSET_RE)
+        if (match) {
+          const mapped = assetById.get(match[3])
+          if (mapped) {
+            platform.url = mapped
+            continue
+          }
+        }
+
+        const filename = platform.url.split('/').pop()
+        if (filename) {
+          const mapped = assetByName.get(filename)
+          if (mapped) {
+            platform.url = mapped
+          }
+        }
+      }
+
+      updateData.platforms = normalizePlatformsForRequest(
+        updateData.platforms,
+        target,
+        arch,
+        currentVersion
+      )
+    }
+
+    cachedManifest = {
+      key: cacheKey,
+      expiresAt: now + 60_000,
+      data: updateData
+    }
+
+    return updateData
+  }
+)

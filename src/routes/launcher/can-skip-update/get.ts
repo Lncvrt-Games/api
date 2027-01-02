@@ -1,26 +1,27 @@
-import { RequestContext } from '../../../lib/context'
+import { t } from 'elysia'
+import { eq } from 'drizzle-orm'
 import { gamesDb } from '../../../lib/db'
 import { launcherUpdates } from '../../../lib/tables'
-import { eq } from 'drizzle-orm'
-import { generateSignature } from '../../../lib/util'
+import { defineRoute } from '../../../lib/route'
+import { PlainText } from '../../../lib/schemas'
 
-export const handler = async (context: RequestContext) => {
-  const version = context.headers.clientversion ?? ''
+export const route = defineRoute(
+  'get',
+  '/can-skip-update',
+  {
+    detail: { hide: true },
+    headers: t.Object({
+      requester: t.Optional(t.String()),
+      clientversion: t.Optional(t.String())
+    }),
+    response: { 200: PlainText('`yes` or `no`') }
+  },
+  async ({ headers }) => {
+    const [versionInfo] = await gamesDb
+      .select({ canSkipUpdate: launcherUpdates.canSkipUpdate })
+      .from(launcherUpdates)
+      .where(eq(launcherUpdates.version, headers.clientversion ?? ''))
 
-  const versionInfo = await gamesDb
-    .select({
-      canSkipUpdate: launcherUpdates.canSkipUpdate
-    })
-    .from(launcherUpdates)
-    .where(eq(launcherUpdates.version, version))
-
-  const response = (versionInfo[0] ? versionInfo[0].canSkipUpdate : false)
-    ? 'yes'
-    : 'no'
-  return new Response(response, {
-    headers: {
-      'Content-Type': 'text/plain',
-      'X-Signature': generateSignature(response)
-    }
-  })
-}
+    return versionInfo?.canSkipUpdate ? 'yes' : 'no'
+  }
+)

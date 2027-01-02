@@ -1,11 +1,11 @@
-import { RequestContext } from '../../../lib/context'
+import { defineRoute } from '../../../lib/route'
+import { Failure, Success } from '../../../lib/schemas'
 import { t } from 'elysia'
-import { failure, success } from '../../../lib/util'
 
 const USER_AGENT =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36'
 
-export const Song = t.Object({
+const Song = t.Object({
   id: t.Number(),
   name: t.String(),
   authorId: t.Number(),
@@ -68,14 +68,38 @@ async function fetchFromNewgrounds (songId: number): Promise<Song | null> {
   }
 }
 
-export const handler = async (context: RequestContext) => {
-  let song: Song | null
-  try {
-    song = await fetchFromNewgrounds(Number(context.params.id))
-  } catch (err) {
-    console.error(err)
-    return failure('Failed to get the song from Newgrounds', 502)
-  }
+export const route = defineRoute(
+  'get',
+  '/info/:id',
+  {
+    detail: { hide: true },
+    params: t.Object({ id: t.Numeric({ minimum: 1 }) }),
+    response: {
+      200: Success(Song, t.Null()),
+      400: Failure,
+      404: Failure,
+      502: Failure
+    }
+  },
+  async ({ params, set }) => {
+    let song: Song | null
+    try {
+      song = await fetchFromNewgrounds(params.id)
+    } catch (err) {
+      console.error(err)
+      set.status = 502
+      return {
+        success: false as const,
+        message: 'Failed to get the song from Newgrounds',
+        data: null
+      }
+    }
 
-  return song ? success(song) : failure('Song not found', 404)
-}
+    if (!song) {
+      set.status = 404
+      return { success: false as const, message: 'Song not found', data: null }
+    }
+
+    return { success: true as const, message: null, data: song }
+  }
+)
