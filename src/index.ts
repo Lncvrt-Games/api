@@ -32,6 +32,10 @@ const app = new Elysia({
           description:
             'This is the official documentation for the Lncvrt Games API!',
           version: '1.0.0'
+        },
+        externalDocs: {
+          description: 'GitHub source',
+          url: 'https://github.com/Lncvrt-Games/api'
         }
       }
     })
