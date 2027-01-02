@@ -1,13 +1,12 @@
 import axios from 'axios'
-import { jsonResponse } from '../../../lib/util'
+import { success } from '../../../lib/util'
 
 export const handler = async () => {
   const request = await axios.get(
     'https://georays.puppet57.xyz/php-code/get-chats.php'
   )
-  return jsonResponse({
-    success: true,
-    data: request.data
+  return success(
+    request.data
       .trim()
       .split('\n')
       .filter((item: string) => {
@@ -26,5 +25,5 @@ export const handler = async () => {
           content
         }
       })
-  })
+  )
 }

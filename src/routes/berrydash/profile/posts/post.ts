@@ -1,9 +1,6 @@
-import { Context } from 'elysia'
-import {
-  getClientIp,
-  getDatabaseConnection,
-  jsonResponse
-} from '../../../../lib/util'
+import { RequestContext } from '../../../../lib/context'
+import { gamesDb, berryDashDb } from '../../../../lib/db'
+import { getClientIp, jsonResponse } from '../../../../lib/util'
 import { berryDashUserPosts } from '../../../../lib/tables'
 import { checkAuthorization } from '../../../../lib/auth'
 
@@ -11,28 +8,15 @@ type Body = {
   content: string
 }
 
-export const handler = async (context: Context) => {
-  const dbInfo0 = getDatabaseConnection(0)
-  const dbInfo1 = getDatabaseConnection(1)
-
-  if (!dbInfo0 || !dbInfo1)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database', data: null },
-      500
-    )
-  const { connection: connection0, db: db0 } = dbInfo0
-  const { connection: connection1, db: db1 } = dbInfo1
-
+export const handler = async (context: RequestContext) => {
   const ip = getClientIp(context)
   const authorizationToken = context.headers.authorization
   const authResult = await checkAuthorization(
     authorizationToken as string,
-    db0,
+    gamesDb,
     ip
   )
   if (!authResult.valid) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       { success: false, message: 'Unauthorized', data: null },
       401
@@ -42,7 +26,7 @@ export const handler = async (context: Context) => {
 
   const body = context.body as Body
 
-  await db1
+  await berryDashDb
     .insert(berryDashUserPosts)
     .values({
       userId: userId,
@@ -50,9 +34,6 @@ export const handler = async (context: Context) => {
       timestamp: Math.floor(Date.now() / 1000)
     })
     .execute()
-
-  connection0.end()
-  connection1.end()
 
   return jsonResponse({ success: true, message: null, data: null }, 200)
 }

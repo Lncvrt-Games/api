@@ -1,7 +1,7 @@
-import { Context } from 'elysia'
+import { RequestContext } from '../../../lib/context'
+import { gamesDb, berryDashDb } from '../../../lib/db'
 import {
   getClientIp,
-  getDatabaseConnection,
   jsonResponse,
   verifyTurstileOrVerifyCode
 } from '../../../lib/util'
@@ -15,22 +15,9 @@ type Body = {
   content: string
 }
 
-export const handler = async (context: Context) => {
-  const dbInfo0 = getDatabaseConnection(0)
-  const dbInfo1 = getDatabaseConnection(1)
-
-  if (!dbInfo0 || !dbInfo1)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database' },
-      500
-    )
-  const { connection: connection0, db: db0 } = dbInfo0
-  const { connection: connection1, db: db1 } = dbInfo1
-
+export const handler = async (context: RequestContext) => {
   const ip = getClientIp(context)
   if (!ip) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       {
         success: false,
@@ -42,20 +29,16 @@ export const handler = async (context: Context) => {
   const authorizationToken = context.headers.authorization
   const authResult = await checkAuthorization(
     authorizationToken as string,
-    db0,
+    gamesDb,
     ip
   )
   if (!authResult.valid) {
-    connection0.end()
-    connection1.end()
     return jsonResponse({ success: false, message: 'Unauthorized' }, 401)
   }
   const userId = authResult.id
 
   const body = context.body as Body
   if (body.content.length > 72) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       {
         success: false,
@@ -69,8 +52,6 @@ export const handler = async (context: Context) => {
       body.content
     )
   ) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       {
         success: false,
@@ -80,7 +61,7 @@ export const handler = async (context: Context) => {
     )
   }
 
-  const exists = await db1
+  const exists = await berryDashDb
     .select()
     .from(berryDashSplashTexts)
     .where(eq(berryDashSplashTexts.content, btoa(body.content)))
@@ -88,8 +69,6 @@ export const handler = async (context: Context) => {
     .execute()
 
   if (exists[0]) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       {
         success: false,
@@ -100,10 +79,13 @@ export const handler = async (context: Context) => {
   }
 
   if (
-    !(await verifyTurstileOrVerifyCode(body.token, body.verifyCode, ip, db0))
+    !(await verifyTurstileOrVerifyCode(
+      body.token,
+      body.verifyCode,
+      ip,
+      gamesDb
+    ))
   ) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       {
         success: false,
@@ -117,12 +99,9 @@ export const handler = async (context: Context) => {
   }
 
   const time = Math.floor(Date.now() / 1000)
-  await db1
+  await berryDashDb
     .insert(berryDashSplashTexts)
     .values({ userId, content: btoa(body.content), timestamp: time })
-
-  connection0.end()
-  connection1.end()
 
   return jsonResponse(
     {

@@ -1,5 +1,5 @@
+import { RequestContext } from '../../../lib/context'
 import { jsonResponse } from '../../../lib/util'
-import { Context } from 'elysia'
 import axios from 'axios'
 
 interface GitHubAsset {
@@ -85,7 +85,7 @@ function normalizePlatformsForRequest (
   return normalized
 }
 
-export const handler = async (context: Context) => {
+export const handler = async (context: RequestContext) => {
   const target =
     typeof context.query.target === 'string' ? context.query.target : undefined
   const arch =

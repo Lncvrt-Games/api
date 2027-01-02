@@ -1,7 +1,8 @@
-import { Context } from 'elysia'
+import { RequestContext } from '../../../lib/context'
+import { gamesDb } from '../../../lib/db'
 import {
   getClientIp,
-  getDatabaseConnection,
+  failure,
   jsonResponse,
   sendEmail,
   verifyTurstileOrVerifyCode
@@ -16,60 +17,41 @@ type Body = {
   email: string
 }
 
-export const handler = async (context: Context) => {
-  const dbInfo0 = getDatabaseConnection(0)
-
-  if (!dbInfo0)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database' },
-      500
-    )
-  const { connection: connection0, db: db0 } = dbInfo0
-
+export const handler = async (context: RequestContext) => {
   const body = context.body as Body
   const ip = getClientIp(context)
   if (!ip) {
-    connection0.end()
-    return jsonResponse(
-      {
-        success: false,
-        message: 'Failed to get required info'
-      },
-      400
-    )
+    return failure('Failed to get required info')
   }
   if (
-    !(await verifyTurstileOrVerifyCode(body.token, body.verifyCode, ip, db0))
+    !(await verifyTurstileOrVerifyCode(
+      body.token,
+      body.verifyCode,
+      ip,
+      gamesDb
+    ))
   ) {
-    connection0.end()
-    return jsonResponse(
-      {
-        success: false,
-        message:
-          body.token != null
-            ? 'Invalid captcha token'
-            : 'Invalid verify code (codes can only be used once)'
-      },
-      400
+    return failure(
+      body.token != null
+        ? 'Invalid captcha token'
+        : 'Invalid verify code (codes can only be used once)'
     )
   }
 
   const notFound = `You requested information about your account, your username\n\nUnfortunately, we were unable to find your username associated with this email. This is caused by either an incorrect email provided during signup, or this email not owning a Lncvrt Games account.`
 
-  if (!isEmail(body.email)) {
-    connection0.end()
-    sendEmail(body.email, 'User information request - Username', notFound)
-  }
+  if (!isEmail(body.email))
+    return jsonResponse({ success: true, message: null })
 
-  const result = await db0
+  const result = await gamesDb
     .select({ username: users.username })
     .from(users)
     .where(eq(users.email, body.email))
     .execute()
 
   if (!result[0]) {
-    connection0.end()
     sendEmail(body.email, 'User information request - Username', notFound)
+    return jsonResponse({ success: true, message: null })
   }
 
   sendEmail(
@@ -77,8 +59,6 @@ export const handler = async (context: Context) => {
     'User information request - Username',
     `You have requested information about your Lncvrt Games account.\n\nYour account information:\nUsername: ${result[0].username}`
   )
-
-  connection0.end()
 
   return jsonResponse(
     {

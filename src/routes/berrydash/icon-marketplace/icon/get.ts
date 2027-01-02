@@ -1,27 +1,14 @@
-import { Context } from 'elysia'
-import { getDatabaseConnection, jsonResponse } from '../../../../lib/util'
+import { RequestContext } from '../../../../lib/context'
+import { gamesDb, berryDashDb } from '../../../../lib/db'
+import { jsonResponse } from '../../../../lib/util'
 import { berryDashMarketplaceIcons, users } from '../../../../lib/tables'
 import { eq, inArray } from 'drizzle-orm'
 
-export const handler = async (context: Context) => {
-  const dbInfo0 = getDatabaseConnection(0)
-  const dbInfo1 = getDatabaseConnection(1)
-
-  if (!dbInfo0 || !dbInfo1)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database', data: null },
-      500
-    )
-
-  const { connection: connection0, db: db0 } = dbInfo0
-  const { connection: connection1, db: db1 } = dbInfo1
-
+export const handler = async (context: RequestContext) => {
   let dataQuery = context.query.data
   let idQuery = context.query.id
   let idsQuery: string | string[] = context.query.ids
   if (!idQuery && !idsQuery) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       {
         success: false,
@@ -34,8 +21,6 @@ export const handler = async (context: Context) => {
   try {
     if (idsQuery) idsQuery = JSON.parse(idsQuery) as string[]
   } catch {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       {
         success: false,
@@ -47,7 +32,7 @@ export const handler = async (context: Context) => {
   }
 
   if (idQuery) {
-    const icon = await db1
+    const icon = await berryDashDb
       .select({
         id: berryDashMarketplaceIcons.id,
         userId: berryDashMarketplaceIcons.userId,
@@ -62,8 +47,6 @@ export const handler = async (context: Context) => {
       .limit(1)
       .execute()
     if (!icon[0]) {
-      connection0.end()
-      connection1.end()
       return jsonResponse(
         {
           success: false,
@@ -75,23 +58,19 @@ export const handler = async (context: Context) => {
     }
 
     if (context.query.raw) {
-      connection0.end()
-      connection1.end()
       const buffer = Buffer.from(icon[0].data, 'base64')
       return new Response(buffer, {
         headers: { 'Content-Type': 'image/png' }
       })
     }
 
-    const userData = await db0
+    const userData = await gamesDb
       .select({ username: users.username })
       .from(users)
       .where(eq(users.id, icon[0].userId))
       .limit(1)
       .execute()
     if (!userData[0]) {
-      connection0.end()
-      connection1.end()
       return jsonResponse(
         {
           success: false,
@@ -114,19 +93,16 @@ export const handler = async (context: Context) => {
       name: atob(icon[0].name)
     }
 
-    connection0.end()
-    connection1.end()
-
     return jsonResponse({ success: true, message: null, data: result })
   } else {
-    const icons = await db1
+    const icons = await berryDashDb
       .select()
       .from(berryDashMarketplaceIcons)
       .where(inArray(berryDashMarketplaceIcons.id, idsQuery as string[]))
       .execute()
 
     const userIds = Array.from(new Set(icons.map(i => i.userId)))
-    const usersData = await db0
+    const usersData = await gamesDb
       .select({ id: users.id, username: users.username })
       .from(users)
       .where(inArray(users.id, userIds))
@@ -143,9 +119,6 @@ export const handler = async (context: Context) => {
       price: i.price,
       name: atob(i.name)
     }))
-
-    connection0.end()
-    connection1.end()
 
     return jsonResponse({ success: true, message: null, data: result })
   }

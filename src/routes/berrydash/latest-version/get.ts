@@ -1,17 +1,9 @@
+import { gamesDb } from '../../../lib/db'
 import { launcherVersionManifest } from '../../../lib/tables'
 import { and, desc, eq } from 'drizzle-orm'
-import { getDatabaseConnection, jsonResponse } from '../../../lib/util'
 
 export const handler = async () => {
-  const dbResult = getDatabaseConnection(0)
-  if (!dbResult)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database' },
-      500
-    )
-  const { connection, db } = dbResult
-
-  const version = await db
+  const version = await gamesDb
     .select({
       versionName: launcherVersionManifest.versionName
     })
@@ -25,8 +17,6 @@ export const handler = async () => {
     .orderBy(desc(launcherVersionManifest.place))
     .limit(1)
     .execute()
-
-  connection.end()
 
   return version[0] ? version[0].versionName : '-1'
 }

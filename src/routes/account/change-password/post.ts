@@ -1,9 +1,6 @@
-import { Context } from 'elysia'
-import {
-  getClientIp,
-  getDatabaseConnection,
-  jsonResponse
-} from '../../../lib/util'
+import { RequestContext } from '../../../lib/context'
+import { gamesDb } from '../../../lib/db'
+import { getClientIp, jsonResponse } from '../../../lib/util'
 import { checkAuthorization } from '../../../lib/auth'
 import { users } from '../../../lib/tables'
 import { eq } from 'drizzle-orm'
@@ -14,26 +11,15 @@ type Body = {
   newPassword: string
 }
 
-export const handler = async (context: Context) => {
-  const dbInfo0 = getDatabaseConnection(0)
-  const dbInfo1 = getDatabaseConnection(1)
-
-  if (!dbInfo0 || !dbInfo1)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database', data: null },
-      500
-    )
-  const { connection: connection0, db: db0 } = dbInfo0
-
+export const handler = async (context: RequestContext) => {
   const ip = getClientIp(context)
   const authorizationToken = context.headers.authorization
   const authResult = await checkAuthorization(
     authorizationToken as string,
-    db0,
+    gamesDb,
     ip
   )
   if (!authResult.valid) {
-    connection0.end()
     return jsonResponse(
       { success: false, message: 'Unauthorized', data: null },
       401
@@ -48,7 +34,6 @@ export const handler = async (context: Context) => {
       body.newPassword
     )
   ) {
-    connection0.end()
     return jsonResponse(
       {
         success: false,
@@ -63,13 +48,11 @@ export const handler = async (context: Context) => {
   const hashedPassword = await bcrypt.hash(body.newPassword, 10)
   const token = randomBytes(256).toString('hex')
 
-  await db0
+  await gamesDb
     .update(users)
     .set({ password: hashedPassword, token })
     .where(eq(users.id, userId))
     .execute()
-
-  connection0.end()
 
   return jsonResponse({ success: true, message: null, data: token })
 }

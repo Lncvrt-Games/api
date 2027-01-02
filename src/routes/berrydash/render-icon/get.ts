@@ -1,5 +1,4 @@
-import { Context } from 'elysia'
-import axios from 'axios'
+import { RequestContext } from '../../../lib/context'
 import sharp from 'sharp'
 import fs from 'fs'
 
@@ -37,7 +36,7 @@ const recolor = async (imgBuffer: Buffer, color: number[]): Promise<Buffer> => {
     .toBuffer()
 }
 
-export const handler = async (context: Context) => {
+export const handler = async (context: RequestContext) => {
   let icon = Math.max(-4, Math.min(8, parseIntParam(context.query.icon) ?? 1))
   let overlay = Math.max(
     0,
@@ -84,7 +83,7 @@ export const handler = async (context: Context) => {
       .toBuffer()
   }
 
-  return new Response(result.buffer as ArrayBuffer, {
+  return new Response(new Uint8Array(result), {
     headers: { 'Content-Type': 'image/png' }
   })
 }

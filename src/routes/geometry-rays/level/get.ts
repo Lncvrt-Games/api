@@ -1,8 +1,8 @@
-import { Context } from 'elysia'
+import { RequestContext } from '../../../lib/context'
 import axios from 'axios'
-import { jsonResponse } from '../../../lib/util'
+import { failure, success } from '../../../lib/util'
 
-export const handler = async (context: Context) => {
+export const handler = async (context: RequestContext) => {
   const request = await axios.get(
     'https://georays.puppet57.xyz/php-code/download-level.php',
     {
@@ -14,7 +14,7 @@ export const handler = async (context: Context) => {
   const data = request.data
 
   if (!String(data).includes(';;;;;')) {
-    return jsonResponse({ success: false, message: request.data })
+    return failure(String(data).trim() || 'Level not found', 404)
   }
 
   const level_download_result_parts = data.split(';;;;;')
@@ -34,19 +34,16 @@ export const handler = async (context: Context) => {
       : level_download_result_parts_empty_user[1]
   const online_level_rated = name_desc[3] != '0'
 
-  return jsonResponse({
-    success: true,
-    data: {
-      name: online_level_name,
-      creator: online_level_creator,
-      description:
-        online_level_desc.trim().length == 0 ? null : online_level_desc,
-      downloads: online_level_downloads,
-      likes: online_level_likes,
-      dislikes: online_level_dislikes,
-      difficulty: online_level_diff,
-      rated: online_level_rated,
-      levelString: online_level_data
-    }
+  return success({
+    name: online_level_name,
+    creator: online_level_creator,
+    description:
+      online_level_desc.trim().length == 0 ? null : online_level_desc,
+    downloads: online_level_downloads,
+    likes: online_level_likes,
+    dislikes: online_level_dislikes,
+    difficulty: online_level_diff,
+    rated: online_level_rated,
+    levelString: online_level_data
   })
 }

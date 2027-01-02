@@ -1,18 +1,11 @@
-import { Context } from 'elysia'
+import { RequestContext } from '../../../lib/context'
+import { gamesDb } from '../../../lib/db'
 import { files, launcherVersionManifest, mods } from '../../../lib/tables'
-import {
-  getDatabaseConnection,
-  jsonResponse,
-  permRedirect
-} from '../../../lib/util'
+import { jsonResponse, permRedirect } from '../../../lib/util'
 import { eq, sql } from 'drizzle-orm'
 import path from 'node:path'
 
-export const handler = async (context: Context) => {
-  const dbResult = getDatabaseConnection(0)
-  if (!dbResult) return jsonResponse({ success: false, data: null }, 400)
-  const { connection, db } = dbResult
-
+export const handler = async (context: RequestContext) => {
   const versionId = context.query.versionId
   const modId = context.query.modId
   const downloadId = context.query.downloadId
@@ -21,7 +14,6 @@ export const handler = async (context: Context) => {
   const downloadPath = context.query.downloadPath
 
   if (!downloadId && !downloadPath) {
-    connection.end()
     return jsonResponse(
       {
         success: false,
@@ -32,14 +24,13 @@ export const handler = async (context: Context) => {
     )
   }
 
-  const result = await db
+  const result = await gamesDb
     .select()
     .from(files)
     .where(eq(downloadId ? files.id : files.path, downloadId ?? downloadPath))
     .execute()
 
   if (result.length != 1) {
-    connection.end()
     return jsonResponse(
       {
         success: false,
@@ -51,18 +42,16 @@ export const handler = async (context: Context) => {
   }
 
   if (versionId)
-    await db
+    await gamesDb
       .update(launcherVersionManifest)
       .set({ downloadCount: sql`${launcherVersionManifest.downloadCount} + 1` })
       .where(eq(launcherVersionManifest.id, versionId))
 
   if (modId)
-    await db
+    await gamesDb
       .update(mods)
       .set({ downloadCount: sql`${mods.downloadCount} + 1` })
       .where(eq(mods.id, Number(modId)))
-
-  connection.end()
 
   const url =
     result[0].host == 1

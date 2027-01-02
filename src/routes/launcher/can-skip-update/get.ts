@@ -1,31 +1,18 @@
-import { Context } from 'elysia'
+import { RequestContext } from '../../../lib/context'
+import { gamesDb } from '../../../lib/db'
 import { launcherUpdates } from '../../../lib/tables'
 import { eq } from 'drizzle-orm'
-import {
-  generateSignature,
-  getDatabaseConnection,
-  jsonResponse
-} from '../../../lib/util'
+import { generateSignature } from '../../../lib/util'
 
-export const handler = async (context: Context) => {
-  const dbResult = getDatabaseConnection(0)
-  if (!dbResult)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database' },
-      500
-    )
-  const { connection, db } = dbResult
-
+export const handler = async (context: RequestContext) => {
   const version = context.headers.clientversion ?? ''
 
-  const versionInfo = await db
+  const versionInfo = await gamesDb
     .select({
       canSkipUpdate: launcherUpdates.canSkipUpdate
     })
     .from(launcherUpdates)
     .where(eq(launcherUpdates.version, version))
-
-  connection.end()
 
   const response = (versionInfo[0] ? versionInfo[0].canSkipUpdate : false)
     ? 'yes'

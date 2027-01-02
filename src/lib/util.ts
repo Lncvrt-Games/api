@@ -1,8 +1,6 @@
-import mysql from 'mysql2'
-import { drizzle, MySql2Database } from 'drizzle-orm/mysql2'
-import { Context } from 'elysia'
+import { MySql2Database } from 'drizzle-orm/mysql2'
+import { RequestContext } from './context'
 import axios from 'axios'
-import FormData from 'form-data'
 import nodemailer from 'nodemailer'
 import { createHash, createPrivateKey, sign } from 'node:crypto'
 import { and, eq, sql } from 'drizzle-orm'
@@ -29,6 +27,17 @@ export const jsonResponse = (data: any, status = 200) => {
   })
 }
 
+export const success = (data: unknown = null, message: string | null = null) =>
+  jsonResponse({ success: true, message, data })
+
+export const failure = (message: string, status = 400) =>
+  jsonResponse({ success: false, message, data: null }, status)
+
+export const errorResponse = (code: string | number) =>
+  code === 'VALIDATION' || code === 'PARSE'
+    ? failure('Invalid request', 400)
+    : failure('Internal server error', 500)
+
 export const permRedirect = (url: string) =>
   new Response(null, {
     status: 301,
@@ -38,46 +47,6 @@ export const permRedirect = (url: string) =>
       Vary: 'Accept-Encoding'
     }
   })
-
-export const getDatabaseConnection = (type: number) => {
-  if (type !== 0 && type !== 1 && type !== 2) return null
-
-  const env =
-    type === 0
-      ? {
-          host: process.env.DB_HOST ?? 'localhost',
-          port: Number(process.env.DB_PORT) || 3306,
-          user: process.env.GAMES_DB_USER ?? '',
-          pass: process.env.GAMES_DB_PASS ?? '',
-          name: process.env.GAMES_DB_NAME ?? ''
-        }
-      : type === 1
-      ? {
-          host: process.env.DB_HOST ?? 'localhost',
-          port: Number(process.env.DB_PORT) || 3306,
-          user: process.env.BERRYDASH_DB_USER ?? '',
-          pass: process.env.BERRYDASH_DB_PASS ?? '',
-          name: process.env.BERRYDASH_DB_NAME ?? ''
-        }
-      : {
-          host: process.env.DB_HOST ?? 'localhost',
-          port: Number(process.env.DB_PORT) || 3306,
-          user: process.env.GEOMETRYRAYS_DB_USER ?? '',
-          pass: process.env.GEOMETRYRAYS_DB_PASS ?? '',
-          name: process.env.GEOMETRYRAYS_DB_NAME ?? ''
-        }
-
-  const connection = mysql.createConnection({
-    host: env.host,
-    port: env.port,
-    user: env.user,
-    password: env.pass,
-    database: env.name
-  })
-  const db = drizzle(connection)
-
-  return { connection, db }
-}
 
 export const genTimestamp = (time: number, extra = 0): string => {
   let remaining = Math.floor(Date.now() / 1000) - time
@@ -108,17 +77,8 @@ export const genTimestamp = (time: number, extra = 0): string => {
   return parts.length ? parts.join(' ') : '1 second'
 }
 
-export const getClientIp = (context: Context) => {
-  const headers = context.headers
-  if (!headers) return null
-
-  return (
-    headers['cf-connecting-ip'] ??
-    headers['x-real-ip'] ??
-    headers['x-forwarded-for']?.split(',')[0]?.trim() ??
-    null
-  )
-}
+export const getClientIp = ({ request }: RequestContext) =>
+  request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null
 
 export const validateTurnstile = async (token: string, remoteip: string) => {
   const form = new FormData()
@@ -128,10 +88,7 @@ export const validateTurnstile = async (token: string, remoteip: string) => {
 
   const response = await axios.post(
     'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-    form,
-    {
-      headers: form.getHeaders()
-    }
+    form
   )
 
   return response.data

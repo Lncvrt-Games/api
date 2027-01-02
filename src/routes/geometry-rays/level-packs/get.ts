@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { jsonResponse } from '../../../lib/util'
+import { success } from '../../../lib/util'
 
 export const handler = async () => {
   const request = await axios.get(
@@ -17,5 +17,5 @@ export const handler = async () => {
     })
   }
 
-  return jsonResponse({ success: true, data: levelPacks })
+  return success(levelPacks)
 }

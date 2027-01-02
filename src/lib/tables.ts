@@ -11,8 +11,6 @@ import {
   varchar
 } from 'drizzle-orm/mysql-core'
 
-// lncvrtgames
-
 export const users = mysqlTable('users', {
   id: bigint('id', { mode: 'number' }).primaryKey().autoincrement().notNull(),
   username: varchar('username', { length: 255 }).notNull(),
@@ -120,8 +118,6 @@ export const launcherUpdates = mysqlTable('launcherupdates', {
   downloadData: text('download_data').notNull()
 })
 
-// berrydashdatabase
-
 export const berryDashUserData = mysqlTable('userdata', {
   id: bigint('id', { mode: 'number' }).primaryKey().autoincrement().notNull(),
   saveData: longtext('save_data').default('{}').notNull(),
@@ -181,8 +177,6 @@ export const berryDashSplashTexts = mysqlTable('splashtexts', {
   state: tinyint('state').default(0).notNull(),
   attributes: text('attributes')
 })
-
-// geometryraysdatabase
 
 export const geometryRaysUsers = mysqlTable('users', {
   id: bigint('id', { mode: 'number' }).primaryKey().notNull(),

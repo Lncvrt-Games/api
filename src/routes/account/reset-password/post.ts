@@ -1,7 +1,8 @@
-import { Context } from 'elysia'
+import { RequestContext } from '../../../lib/context'
+import { gamesDb } from '../../../lib/db'
 import {
   getClientIp,
-  getDatabaseConnection,
+  failure,
   jsonResponse,
   verifyTurstileOrVerifyCode
 } from '../../../lib/util'
@@ -17,19 +18,9 @@ type Body = {
   password: string
 }
 
-export const handler = async (context: Context) => {
-  const dbInfo0 = getDatabaseConnection(0)
-
-  if (!dbInfo0)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database', data: null },
-      500
-    )
-  const { connection: connection0, db: db0 } = dbInfo0
-
+export const handler = async (context: RequestContext) => {
   const body = context.body as Body
   if (body.code.length != 64) {
-    connection0.end()
     return jsonResponse(
       {
         success: false,
@@ -39,9 +30,15 @@ export const handler = async (context: Context) => {
       400
     )
   }
+  if (
+    !/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*()_\-+=]{8,}$/.test(body.password)
+  ) {
+    return failure(
+      'Password must be at least 8 characters with at least one letter and one number'
+    )
+  }
   const ip = getClientIp(context)
   if (!ip) {
-    connection0.end()
     return jsonResponse(
       {
         success: false,
@@ -53,9 +50,13 @@ export const handler = async (context: Context) => {
   }
 
   if (
-    !(await verifyTurstileOrVerifyCode(body.token, body.verifyCode, ip, db0))
+    !(await verifyTurstileOrVerifyCode(
+      body.token,
+      body.verifyCode,
+      ip,
+      gamesDb
+    ))
   ) {
-    connection0.end()
     return jsonResponse(
       {
         success: false,
@@ -70,7 +71,7 @@ export const handler = async (context: Context) => {
   }
 
   const time = Math.floor(Date.now() / 1000)
-  const codeExists = await db0
+  const codeExists = await gamesDb
     .select({ id: resetCodes.id, userId: resetCodes.userId })
     .from(resetCodes)
     .where(
@@ -86,7 +87,7 @@ export const handler = async (context: Context) => {
     .limit(1)
     .execute()
   if (codeExists[0]) {
-    await db0
+    await gamesDb
       .update(resetCodes)
       .set({ usedTimestamp: time })
       .where(
@@ -101,12 +102,11 @@ export const handler = async (context: Context) => {
       .execute()
     const hashedPassword = await bcrypt.hash(body.password, 10)
     const token = randomBytes(256).toString('hex')
-    await db0
+    await gamesDb
       .update(users)
       .set({ password: hashedPassword, token })
       .where(eq(users.id, codeExists[0].userId))
       .execute()
-    connection0.end()
     return jsonResponse(
       {
         success: true,
@@ -116,7 +116,6 @@ export const handler = async (context: Context) => {
       200
     )
   } else {
-    connection0.end()
     return jsonResponse(
       {
         success: false,

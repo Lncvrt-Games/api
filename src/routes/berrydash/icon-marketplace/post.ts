@@ -1,11 +1,8 @@
-import { Context } from 'elysia'
-import {
-  getClientIp,
-  getDatabaseConnection,
-  jsonResponse
-} from '../../../lib/util'
+import { RequestContext } from '../../../lib/context'
+import { gamesDb, berryDashDb } from '../../../lib/db'
+import { getClientIp, jsonResponse } from '../../../lib/util'
 import { berryDashMarketplaceIcons, users } from '../../../lib/tables'
-import { and, eq, inArray, or, sql, not, desc, asc } from 'drizzle-orm'
+import { and, eq, inArray, sql, not, desc, asc } from 'drizzle-orm'
 import { checkAuthorization } from '../../../lib/auth'
 
 type Body = {
@@ -32,24 +29,12 @@ const requiredKeys = [
   'currentIcons'
 ]
 
-export const handler = async (context: Context) => {
-  const dbInfo0 = getDatabaseConnection(0)
-  const dbInfo1 = getDatabaseConnection(1)
-
-  if (!dbInfo0 || !dbInfo1)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database', data: null },
-      500
-    )
-
-  const { connection: connection0, db: db0 } = dbInfo0
-  const { connection: connection1, db: db1 } = dbInfo1
-
+export const handler = async (context: RequestContext) => {
   const ip = getClientIp(context)
   const authorizationToken = context.headers.authorization
   const authResult = await checkAuthorization(
     authorizationToken as string,
-    db0,
+    gamesDb,
     ip
   )
   let userId: number | null = null
@@ -61,8 +46,6 @@ export const handler = async (context: Context) => {
 
   for (const key of requiredKeys) {
     if (!(key in body)) {
-      connection0.end()
-      connection1.end()
       return jsonResponse(
         { success: false, message: 'Invalid POST data', data: null },
         400
@@ -129,7 +112,7 @@ export const handler = async (context: Context) => {
       break
   }
 
-  const icons = await db1
+  const icons = await berryDashDb
     .select({
       id: berryDashMarketplaceIcons.id,
       userId: berryDashMarketplaceIcons.userId,
@@ -142,7 +125,7 @@ export const handler = async (context: Context) => {
     .execute()
 
   const userIds = Array.from(new Set(icons.map(i => i.userId)))
-  const usersData = await db0
+  const usersData = await gamesDb
     .select({ id: users.id, username: users.username })
     .from(users)
     .where(inArray(users.id, userIds))
@@ -157,9 +140,6 @@ export const handler = async (context: Context) => {
     price: i.price,
     name: atob(i.name)
   }))
-
-  connection0.end()
-  connection1.end()
 
   return jsonResponse({ success: true, message: null, data: result })
 }

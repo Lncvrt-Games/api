@@ -1,9 +1,6 @@
-import { Context } from 'elysia'
-import {
-  getClientIp,
-  getDatabaseConnection,
-  jsonResponse
-} from '../../../../lib/util'
+import { RequestContext } from '../../../../lib/context'
+import { gamesDb, berryDashDb } from '../../../../lib/db'
+import { getClientIp, jsonResponse } from '../../../../lib/util'
 import { berryDashChatroomReports } from '../../../../lib/tables'
 import { checkAuthorization } from '../../../../lib/auth'
 import { and, eq } from 'drizzle-orm'
@@ -13,28 +10,15 @@ type Body = {
   reason: string
 }
 
-export const handler = async (context: Context) => {
-  const dbInfo0 = getDatabaseConnection(0)
-  const dbInfo1 = getDatabaseConnection(1)
-
-  if (!dbInfo0 || !dbInfo1)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database' },
-      500
-    )
-  const { connection: connection0, db: db0 } = dbInfo0
-  const { connection: connection1, db: db1 } = dbInfo1
-
+export const handler = async (context: RequestContext) => {
   const ip = getClientIp(context)
   const authorizationToken = context.headers.authorization
   const authResult = await checkAuthorization(
     authorizationToken as string,
-    db0,
+    gamesDb,
     ip
   )
   if (!authResult.valid) {
-    connection0.end()
-    connection1.end()
     return jsonResponse({ success: false, message: 'Unauthorized' }, 401)
   }
   const userId = authResult.id
@@ -42,15 +26,13 @@ export const handler = async (context: Context) => {
   const body = context.body as Body
   const id = parseInt(body.id, 10)
   if (isNaN(id)) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       { success: false, message: 'No valid ID provided' },
       400
     )
   }
 
-  const result = await db1
+  const result = await berryDashDb
     .select()
     .from(berryDashChatroomReports)
     .where(
@@ -61,15 +43,13 @@ export const handler = async (context: Context) => {
     )
     .execute()
   if (result[0]) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       { success: false, message: 'You already reported this message' },
       400
     )
   }
 
-  await db1
+  await berryDashDb
     .insert(berryDashChatroomReports)
     .values({
       chatId: id,
@@ -78,9 +58,6 @@ export const handler = async (context: Context) => {
       timestamp: Math.floor(Date.now() / 1000)
     })
     .execute()
-
-  connection0.end()
-  connection1.end()
 
   return jsonResponse({ success: true, message: null }, 200)
 }

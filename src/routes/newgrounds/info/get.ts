@@ -1,16 +1,20 @@
+import { RequestContext } from '../../../lib/context'
 import { t } from 'elysia'
+import { failure, success } from '../../../lib/util'
 
 const USER_AGENT =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36'
 
-export interface Song {
-  id: number
-  name: string
-  authorId: number
-  authorName: string
-  sizeMb: number | null
-  downloadUrl: string
-}
+export const Song = t.Object({
+  id: t.Number(),
+  name: t.String(),
+  authorId: t.Number(),
+  authorName: t.String(),
+  sizeMb: t.Number(),
+  downloadUrl: t.String()
+})
+
+type Song = typeof Song.static
 
 class UpstreamError extends Error {}
 
@@ -64,37 +68,14 @@ async function fetchFromNewgrounds (songId: number): Promise<Song | null> {
   }
 }
 
-export async function newgroundsInfoHandler ({
-  params,
-  set
-}: {
-  params: { id: number }
-  set: { status?: number | string }
-}) {
+export const handler = async (context: RequestContext) => {
   let song: Song | null
   try {
-    song = await fetchFromNewgrounds(params.id)
+    song = await fetchFromNewgrounds(Number(context.params.id))
   } catch (err) {
-    set.status = 502
-    return {
-      error: 'Upstream error',
-      detail: err instanceof Error ? err.message : String(err)
-    }
+    console.error(err)
+    return failure('Failed to get the song from Newgrounds', 502)
   }
 
-  if (!song) {
-    set.status = 404
-    return { error: 'Song not found' }
-  }
-
-  return song
-}
-
-export const newgroundsInfoSchema = {
-  detail: {
-    hide: true
-  },
-  params: t.Object({
-    id: t.Numeric({ minimum: 1 })
-  })
+  return song ? success(song) : failure('Song not found', 404)
 }

@@ -1,30 +1,15 @@
-import { Context } from 'elysia'
-import {
-  genTimestamp,
-  getDatabaseConnection,
-  jsonResponse
-} from '../../../lib/util'
+import { RequestContext } from '../../../lib/context'
+import { gamesDb, berryDashDb } from '../../../lib/db'
+import { genTimestamp, jsonResponse } from '../../../lib/util'
 import { berryDashUserData, users } from '../../../lib/tables'
 import { eq, sql } from 'drizzle-orm'
-import { isDataURI } from 'validator'
 
-export const handler = async (context: Context) => {
-  const dbInfo0 = getDatabaseConnection(0)
-  const dbInfo1 = getDatabaseConnection(1)
-
-  if (!dbInfo0 || !dbInfo1)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database', data: null },
-      500
-    )
-  const { connection: connection0, db: db0 } = dbInfo0
-  const { connection: connection1, db: db1 } = dbInfo1
-
+export const handler = async (context: RequestContext) => {
   const usernameToSearch = context.query.username ?? ''
   const idToSearch = Number(context.query.id ?? '0')
   const exactSearch = context.query.exact ?? ''.toLowerCase() == 'true'
 
-  const userRows = await db0
+  const userRows = await gamesDb
     .select({
       id: users.id,
       username: users.username,
@@ -43,7 +28,7 @@ export const handler = async (context: Context) => {
 
   const result = await Promise.all(
     userRows.map(async (row: any) => {
-      const userData = await db1
+      const userData = await berryDashDb
         .select({ saveData: berryDashUserData.saveData })
         .from(berryDashUserData)
         .where(eq(berryDashUserData.id, row.id))
@@ -90,9 +75,6 @@ export const handler = async (context: Context) => {
       return row
     })
   )
-
-  connection0.end()
-  connection1.end()
 
   return jsonResponse(
     {

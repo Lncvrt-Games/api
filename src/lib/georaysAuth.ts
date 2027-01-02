@@ -1,6 +1,3 @@
-//this entire thing is vibecoded since im really bad at making encryption
-//so horray, it is important for it to be secure and thanks to the partnership with puppet it is
-
 import {
   createCipheriv,
   publicEncrypt,

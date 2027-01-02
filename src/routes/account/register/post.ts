@@ -1,7 +1,8 @@
-import { Context } from 'elysia'
+import { RequestContext } from '../../../lib/context'
+import { gamesDb, berryDashDb } from '../../../lib/db'
 import {
   getClientIp,
-  getDatabaseConnection,
+  failure,
   jsonResponse,
   verifyTurstileOrVerifyCode
 } from '../../../lib/util'
@@ -18,92 +19,48 @@ type Body = {
   email: string
 }
 
-export const handler = async (context: Context) => {
-  const dbInfo0 = getDatabaseConnection(0)
-  const dbInfo1 = getDatabaseConnection(1)
-
-  if (!dbInfo0 || !dbInfo1)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database' },
-      500
-    )
-  const { connection: connection0, db: db0 } = dbInfo0
-  const { connection: connection1, db: db1 } = dbInfo1
-
+export const handler = async (context: RequestContext) => {
   const body = context.body as Body
   const ip = getClientIp(context)
   if (!ip) {
-    connection0.end()
-    connection1.end()
-    return jsonResponse(
-      {
-        success: false,
-        message: 'Failed to get required info'
-      },
-      400
-    )
+    return failure('Failed to get required info')
   }
   const time = Math.floor(Date.now() / 1000)
   if (
-    !(await verifyTurstileOrVerifyCode(body.token, body.verifyCode, ip, db0))
+    !(await verifyTurstileOrVerifyCode(
+      body.token,
+      body.verifyCode,
+      ip,
+      gamesDb
+    ))
   ) {
-    connection0.end()
-    connection1.end()
-    return jsonResponse(
-      {
-        success: false,
-        message:
-          body.token != null
-            ? 'Invalid captcha token'
-            : 'Invalid verify code (codes can only be used once)'
-      },
-      400
+    return failure(
+      body.token != null
+        ? 'Invalid captcha token'
+        : 'Invalid verify code (codes can only be used once)'
     )
   }
 
   if (!/^[a-zA-Z0-9]{3,16}$/.test(body.username)) {
-    connection0.end()
-    connection1.end()
-    return jsonResponse(
-      {
-        success: false,
-        message: 'Username must be 3-16 characters, letters and numbers only'
-      },
-      400
-    )
+    return failure('Username must be 3-16 characters, letters and numbers only')
   }
 
   if (!isEmail(body.email)) {
-    connection0.end()
-    connection1.end()
-    return jsonResponse(
-      {
-        success: false,
-        message: 'Email is invalid'
-      },
-      400
-    )
+    return failure('Email is invalid')
   }
 
   if (
     !/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*()_\-+=]{8,}$/.test(body.password)
   ) {
-    connection0.end()
-    connection1.end()
-    return jsonResponse(
-      {
-        success: false,
-        message:
-          'Password must be at least 8 characters with at least one letter and one number'
-      },
-      400
+    return failure(
+      'Password must be at least 8 characters with at least one letter and one number'
     )
   }
 
   const hashedPassword = await bcrypt.hash(body.password, 10)
   const token = randomBytes(256).toString('hex')
 
-  const result = await db0
+  const result = await gamesDb
     .insert(users)
     .values({
       username: body.username,
@@ -115,15 +72,12 @@ export const handler = async (context: Context) => {
     })
     .execute()
 
-  await db1
+  await berryDashDb
     .insert(berryDashUserData)
     .values({
       id: result[0].insertId
     })
     .execute()
-
-  connection0.end()
-  connection1.end()
 
   return jsonResponse(
     {

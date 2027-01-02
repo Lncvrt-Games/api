@@ -1,7 +1,8 @@
-import { Context } from 'elysia'
+import { RequestContext } from '../../../lib/context'
+import { gamesDb } from '../../../lib/db'
 import {
   getClientIp,
-  getDatabaseConnection,
+  failure,
   jsonResponse,
   sendEmail,
   verifyTurstileOrVerifyCode
@@ -17,65 +18,46 @@ type Body = {
   email: string
 }
 
-export const handler = async (context: Context) => {
-  const dbInfo0 = getDatabaseConnection(0)
-
-  if (!dbInfo0)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database' },
-      500
-    )
-  const { connection: connection0, db: db0 } = dbInfo0
-
+export const handler = async (context: RequestContext) => {
   const body = context.body as Body
   const ip = getClientIp(context)
   if (!ip) {
-    connection0.end()
-    return jsonResponse(
-      {
-        success: false,
-        message: 'Failed to get required info'
-      },
-      400
-    )
+    return failure('Failed to get required info')
   }
   const time = Math.floor(Date.now() / 1000)
   if (
-    !(await verifyTurstileOrVerifyCode(body.token, body.verifyCode, ip, db0))
+    !(await verifyTurstileOrVerifyCode(
+      body.token,
+      body.verifyCode,
+      ip,
+      gamesDb
+    ))
   ) {
-    connection0.end()
-    return jsonResponse(
-      {
-        success: false,
-        message:
-          body.token != null
-            ? 'Invalid captcha token'
-            : 'Invalid verify code (codes can only be used once)'
-      },
-      400
+    return failure(
+      body.token != null
+        ? 'Invalid captcha token'
+        : 'Invalid verify code (codes can only be used once)'
     )
   }
 
   const notFound = `You requested information about your account. Unfortunately, we were unable to find your account associated with this email. This is caused by either an incorrect email provided during signup, or this email not owning a Lncvrt Games account.`
 
-  if (!isEmail(body.email)) {
-    connection0.end()
-    sendEmail(body.email, 'User information reset - Password', notFound)
-  }
+  if (!isEmail(body.email))
+    return jsonResponse({ success: true, message: null })
 
-  const result = await db0
+  const result = await gamesDb
     .select({ id: users.id, username: users.username })
     .from(users)
     .where(eq(users.email, body.email))
     .execute()
 
   if (!result[0]) {
-    connection0.end()
     sendEmail(body.email, 'User information reset - Password', notFound)
+    return jsonResponse({ success: true, message: null })
   }
 
   let code = randomBytes(32).toString('hex')
-  const resetCodeExists = await db0
+  const resetCodeExists = await gamesDb
     .select({ code: resetCodes.code })
     .from(resetCodes)
     .where(
@@ -93,7 +75,7 @@ export const handler = async (context: Context) => {
   if (resetCodeExists[0]) {
     code = resetCodeExists[0].code
   } else {
-    await db0
+    await gamesDb
       .insert(resetCodes)
       .values({ code, userId: result[0].id, ip, timestamp: time, type: 0 })
   }
@@ -103,8 +85,6 @@ export const handler = async (context: Context) => {
     'User information request - Password',
     `You have requested a password reset for your Lncvrt Games account.\n\nYour account information:\nUsername: ${result[0].username}\n\nPlease click on the link below to reset your password:\nhttps://games.lncvrt.xyz/account/reset-password?code=${code}\n\nNote: This password reset link expires in 10 minutes or until used.`
   )
-
-  connection0.end()
 
   return jsonResponse(
     {

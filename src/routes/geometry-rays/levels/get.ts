@@ -1,6 +1,6 @@
-import { Context } from 'elysia'
+import { RequestContext } from '../../../lib/context'
 import axios from 'axios'
-import { jsonResponse } from '../../../lib/util'
+import { failure, success } from '../../../lib/util'
 
 const endpointNames: Record<string, string> = {
   all: 'level-name-search.php',
@@ -13,7 +13,7 @@ const endpointNames: Record<string, string> = {
   featured: 'get-featured.php'
 }
 
-export const handler = async (context: Context) => {
+export const handler = async (context: RequestContext) => {
   if (
     (context.params.searchBy == 'name' ||
       context.params.searchBy == 'creator' ||
@@ -21,13 +21,8 @@ export const handler = async (context: Context) => {
       context.params.searchBy == 'list') &&
     !context.query.search
   ) {
-    return jsonResponse(
-      {
-        success: false,
-        message:
-          "You must provide 'search' query if using 'name', creator', 'level-pack', or 'list' in 'searchBy' query"
-      },
-      400
+    return failure(
+      "You must provide 'search' query if using 'name', creator', 'level-pack', or 'list' in 'searchBy' query"
     )
   }
 
@@ -49,10 +44,9 @@ export const handler = async (context: Context) => {
     )
     levelsList = levelsListRequest.data
     if (!/^\d+(?:;\d+)*$/.test(levelsList)) {
-      return jsonResponse({
-        success: false,
-        message: levelsList.trim().length == 0 ? 'No levels found' : levelsList
-      })
+      return levelsList.trim().length == 0
+        ? success([], 'No levels found')
+        : failure(levelsList.trim())
     }
   }
 
@@ -83,5 +77,5 @@ export const handler = async (context: Context) => {
     })
   }
 
-  return jsonResponse({ success: true, data: levels })
+  return success(levels)
 }

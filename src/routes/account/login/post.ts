@@ -1,5 +1,6 @@
-import { Context } from 'elysia'
-import { getDatabaseConnection, jsonResponse } from '../../../lib/util'
+import { RequestContext } from '../../../lib/context'
+import { gamesDb } from '../../../lib/db'
+import { jsonResponse } from '../../../lib/util'
 import { users } from '../../../lib/tables'
 import { eq } from 'drizzle-orm'
 import bcrypt from 'bcryptjs'
@@ -9,18 +10,10 @@ type Body = {
   password: string
 }
 
-export const handler = async (context: Context) => {
-  const dbInfo0 = getDatabaseConnection(0)
-  if (!dbInfo0)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database', data: null },
-      500
-    )
-  const { connection: connection0, db: db0 } = dbInfo0
-
+export const handler = async (context: RequestContext) => {
   const body = context.body as Body
 
-  const user = await db0
+  const user = await gamesDb
     .select({
       id: users.id,
       username: users.username,
@@ -32,8 +25,6 @@ export const handler = async (context: Context) => {
     .where(eq(users.username, body.username))
     .limit(1)
     .execute()
-
-  connection0.end()
 
   if (!user[0])
     return jsonResponse(

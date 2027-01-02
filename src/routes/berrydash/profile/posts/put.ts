@@ -1,35 +1,19 @@
-import { Context } from 'elysia'
-import {
-  getClientIp,
-  getDatabaseConnection,
-  jsonResponse
-} from '../../../../lib/util'
+import { RequestContext } from '../../../../lib/context'
+import { gamesDb, berryDashDb } from '../../../../lib/db'
+import { getClientIp, jsonResponse } from '../../../../lib/util'
 import { berryDashUserPosts } from '../../../../lib/tables'
 import { and, eq } from 'drizzle-orm'
 import { checkAuthorization } from '../../../../lib/auth'
 
-export const handler = async (context: Context) => {
-  const dbInfo0 = getDatabaseConnection(0)
-  const dbInfo1 = getDatabaseConnection(1)
-
-  if (!dbInfo0 || !dbInfo1)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database', data: null },
-      500
-    )
-  const { connection: connection0, db: db0 } = dbInfo0
-  const { connection: connection1, db: db1 } = dbInfo1
-
+export const handler = async (context: RequestContext) => {
   const ip = getClientIp(context)
   const authorizationToken = context.headers.authorization
   const authResult = await checkAuthorization(
     authorizationToken as string,
-    db0,
+    gamesDb,
     ip
   )
   if (!authResult.valid) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       { success: false, message: 'Unauthorized', data: null },
       401
@@ -40,8 +24,6 @@ export const handler = async (context: Context) => {
   let idQuery = context.query.id ? parseInt(context.query.id, 10) : 0
   let likedQuery = context.query.liked as string
   if (!idQuery || idQuery < 1) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       { success: false, message: 'No valid post ID provided', data: null },
       400
@@ -51,8 +33,6 @@ export const handler = async (context: Context) => {
     !likedQuery ||
     (likedQuery.toLowerCase() != 'true' && likedQuery.toLowerCase() != 'false')
   ) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       {
         success: false,
@@ -63,7 +43,7 @@ export const handler = async (context: Context) => {
     )
   }
 
-  const votesResult = await db1
+  const votesResult = await berryDashDb
     .select({ votes: berryDashUserPosts.votes })
     .from(berryDashUserPosts)
     .where(
@@ -75,8 +55,6 @@ export const handler = async (context: Context) => {
     .limit(1)
     .execute()
   if (!votesResult[0]) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       {
         success: true,
@@ -90,13 +68,11 @@ export const handler = async (context: Context) => {
   if (votes[userId.toString()]) {
     let likes = 0
     for (const vote of Object.values(votes) as boolean[]) likes += vote ? 1 : -1
-    connection0.end()
-    connection1.end()
     return jsonResponse({ success: true, message: null, data: { likes } }, 200)
   }
   votes[userId.toString()] = likedQuery.toLowerCase() == 'true'
 
-  await db1
+  await berryDashDb
     .update(berryDashUserPosts)
     .set({ votes: JSON.stringify(votes) })
     .where(
@@ -106,9 +82,6 @@ export const handler = async (context: Context) => {
       )
     )
     .execute()
-
-  connection0.end()
-  connection1.end()
 
   let likes = 0
   for (const vote of Object.values(votes) as boolean[]) likes += vote ? 1 : -1

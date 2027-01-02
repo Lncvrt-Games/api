@@ -1,23 +1,10 @@
+import { RequestContext } from '../../../lib/context'
+import { gamesDb } from '../../../lib/db'
 import { games, launcherVersionManifest } from '../../../lib/tables'
 import { asc, desc, eq } from 'drizzle-orm'
-import { getDatabaseConnection, jsonResponse } from '../../../lib/util'
-import { Context } from 'elysia'
-import { lte, valid } from 'semver-ts'
+import { jsonResponse } from '../../../lib/util'
 
-export const handler = async (context: Context) => {
-  const dbResult = getDatabaseConnection(0)
-  if (!dbResult)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database' },
-      500
-    )
-  const { connection, db } = dbResult
-
-  // const authorization =
-  //   context.headers.authorization?.trim() == '' ||
-  //   context.headers.authorization == null
-  //     ? null
-  //     : context.headers.authorization
+export const handler = async (context: RequestContext) => {
   const clientPlatform =
     typeof context.headers.clientplatform === 'string'
       ? context.headers.clientplatform
@@ -37,7 +24,6 @@ export const handler = async (context: Context) => {
       else if (arch == 'aarch64' || arch == 'arm64')
         platformsToShow = ['windows-arm64']
       else {
-        connection.end()
         return jsonResponse(
           {
             message: 'Unsupported architecture for Windows',
@@ -59,7 +45,6 @@ export const handler = async (context: Context) => {
       else if (arch == 'aarch64' || arch == 'arm64')
         platformsToShow = ['linux-arm64']
       else {
-        connection.end()
         return jsonResponse(
           {
             message: 'Unsupported architecture for Linux',
@@ -75,7 +60,6 @@ export const handler = async (context: Context) => {
       else if (arch == 'aarch64' || arch == 'arm64')
         platformsToShow = ['macos-arm64', 'macos-universal', 'macos-x64']
       else {
-        connection.end()
         return jsonResponse(
           {
             message: 'Unsupported architecture for macOS',
@@ -88,7 +72,6 @@ export const handler = async (context: Context) => {
     } else if (platform == 'android') platformsToShow = ['android']
     else if (platform == 'ios') platformsToShow = ['ios']
     else {
-      connection.end()
       return jsonResponse(
         { message: 'Unsupported platform', versions: null, games: null },
         400
@@ -96,7 +79,7 @@ export const handler = async (context: Context) => {
     }
   }
 
-  const versionsRaw = await db
+  const versionsRaw = await gamesDb
     .select({
       id: launcherVersionManifest.id,
       displayName: launcherVersionManifest.displayName,
@@ -191,13 +174,11 @@ export const handler = async (context: Context) => {
       return v.download !== undefined
     })
 
-  const gamesListRaw = await db.select().from(games).execute()
+  const gamesListRaw = await gamesDb.select().from(games).execute()
   const gamesList = gamesListRaw.map(v => ({
     ...v,
     categoryNames: JSON.parse(v.categoryNames)
   }))
-
-  connection.end()
 
   return jsonResponse({ versions: versions, games: gamesList })
 }

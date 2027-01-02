@@ -1,20 +1,10 @@
-import { Context } from 'elysia'
-import { getDatabaseConnection, jsonResponse } from '../../../lib/util'
+import { RequestContext } from '../../../lib/context'
+import { gamesDb, berryDashDb } from '../../../lib/db'
+import { jsonResponse } from '../../../lib/util'
 import { berryDashUserData, users } from '../../../lib/tables'
 import { eq } from 'drizzle-orm'
 
-export const handler = async (context: Context, type: number) => {
-  const dbInfo0 = getDatabaseConnection(0)
-  const dbInfo1 = getDatabaseConnection(1)
-
-  if (!dbInfo0 || !dbInfo1)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database', data: null },
-      500
-    )
-  const { connection: connection0, db: db0 } = dbInfo0
-  const { connection: connection1, db: db1 } = dbInfo1
-
+export const handler = async (context: RequestContext, type: number) => {
   let request_value = ''
   if (type == 0) {
     request_value = 'highScore'
@@ -50,8 +40,6 @@ export const handler = async (context: Context, type: number) => {
         break
     }
   } else if (type != 2 && type != 3 && type != 4) {
-    connection0.end()
-    connection1.end()
     return jsonResponse({
       success: false,
       message: 'Invalid Type',
@@ -59,7 +47,7 @@ export const handler = async (context: Context, type: number) => {
     })
   }
 
-  const userList = await db0
+  const userList = await gamesDb
     .select({
       username: users.username,
       id: users.id
@@ -67,7 +55,7 @@ export const handler = async (context: Context, type: number) => {
     .from(users)
     .where(eq(users.leaderboardsBanned, false))
     .execute()
-  const userDataList = await db1
+  const userDataList = await berryDashDb
     .select({
       id: berryDashUserData.id,
       saveData: berryDashUserData.saveData,
@@ -131,9 +119,6 @@ export const handler = async (context: Context, type: number) => {
       customIcon
     })
   }
-
-  connection0.end()
-  connection1.end()
 
   return jsonResponse({
     success: true,

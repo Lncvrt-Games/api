@@ -1,7 +1,7 @@
-import { Context } from 'elysia'
+import { RequestContext } from '../../../../lib/context'
+import { gamesDb, berryDashDb } from '../../../../lib/db'
 import {
   getClientIp,
-  getDatabaseConnection,
   hash,
   jsonResponse,
   verifyTurstileOrVerifyCode
@@ -10,7 +10,6 @@ import { checkAuthorization } from '../../../../lib/auth'
 import { berryDashMarketplaceIcons } from '../../../../lib/tables'
 import { Buffer } from 'buffer'
 import sizeOf from 'image-size'
-import { Connection } from 'mysql2/typings/mysql/lib/Connection'
 
 type Body = {
   token: string | null
@@ -20,38 +19,12 @@ type Body = {
   fileContent: string
 }
 
-function exitBecauseInvalid (
-  connection0: Connection,
-  connection1: Connection,
-  message: string
-) {
-  connection0.end()
-  connection1.end()
-  return jsonResponse(
-    {
-      success: false,
-      message: message
-    },
-    400
-  )
-}
+const exitBecauseInvalid = (message: string) =>
+  jsonResponse({ success: false, message }, 400)
 
-export const handler = async (context: Context) => {
-  const dbInfo0 = getDatabaseConnection(0)
-  const dbInfo1 = getDatabaseConnection(1)
-
-  if (!dbInfo0 || !dbInfo1)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database' },
-      500
-    )
-  const { connection: connection0, db: db0 } = dbInfo0
-  const { connection: connection1, db: db1 } = dbInfo1
-
+export const handler = async (context: RequestContext) => {
   const ip = getClientIp(context)
   if (!ip) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       {
         success: false,
@@ -63,12 +36,10 @@ export const handler = async (context: Context) => {
   const authorizationToken = context.headers.authorization
   const authResult = await checkAuthorization(
     authorizationToken as string,
-    db0,
+    gamesDb,
     ip
   )
   if (!authResult.valid) {
-    connection0.end()
-    connection1.end()
     return jsonResponse({ success: false, message: 'Unauthorized' }, 401)
   }
   const userId = authResult.id
@@ -76,8 +47,6 @@ export const handler = async (context: Context) => {
   const body = context.body as Body
   const price = parseInt(body.price, 10)
   if (isNaN(price)) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       {
         success: false,
@@ -88,69 +57,45 @@ export const handler = async (context: Context) => {
   }
 
   if (price < 10) {
-    connection0.end()
-    connection1.end()
-    return exitBecauseInvalid(
-      connection0,
-      connection1,
-      'Price cannot be be under 10 coins'
-    )
+    return exitBecauseInvalid('Price cannot be be under 10 coins')
   }
   if (!/^[a-zA-Z0-9 ]+$/.test(body.name) || body.name.length > 16) {
-    connection0.end()
-    connection1.end()
-    return exitBecauseInvalid(connection0, connection1, 'Name is invalid')
+    return exitBecauseInvalid('Name is invalid')
   }
   const decoded = Buffer.from(body.fileContent, 'base64')
   if (!decoded) {
-    connection0.end()
-    connection1.end()
-    return exitBecauseInvalid(
-      connection0,
-      connection1,
-      'Invalid image uploaded'
-    )
+    return exitBecauseInvalid('Invalid image uploaded')
   }
   if (decoded.length > 1024 * 1024) {
-    connection0.end()
-    connection1.end()
-    return exitBecauseInvalid(
-      connection0,
-      connection1,
-      'File size exceeds 1 MB limit'
-    )
+    return exitBecauseInvalid('File size exceeds 1 MB limit')
   }
-  const info = sizeOf(decoded)
+  let info
+  let binary = ''
+  try {
+    info = sizeOf(decoded)
+    binary = atob(body.fileContent)
+  } catch {
+    return exitBecauseInvalid('Invalid image uploaded')
+  }
   if (!info) {
-    connection0.end()
-    connection1.end()
-    return exitBecauseInvalid(
-      connection0,
-      connection1,
-      'Invalid image uploaded'
-    )
+    return exitBecauseInvalid('Invalid image uploaded')
   }
   if (info.type !== 'png') {
-    connection0.end()
-    connection1.end()
-    return exitBecauseInvalid(connection0, connection1, 'Image must be a PNG')
+    return exitBecauseInvalid('Image must be a PNG')
   }
   if (info.width !== 128 || info.height !== 128) {
-    connection0.end()
-    connection1.end()
-    return exitBecauseInvalid(
-      connection0,
-      connection1,
-      'Image has to be 128x128'
-    )
+    return exitBecauseInvalid('Image has to be 128x128')
   }
 
   const time = Math.floor(Date.now() / 1000)
   if (
-    !(await verifyTurstileOrVerifyCode(body.token, body.verifyCode, ip, db0))
+    !(await verifyTurstileOrVerifyCode(
+      body.token,
+      body.verifyCode,
+      ip,
+      gamesDb
+    ))
   ) {
-    connection0.end()
-    connection1.end()
     return jsonResponse(
       {
         success: false,
@@ -163,10 +108,10 @@ export const handler = async (context: Context) => {
     )
   }
 
-  const hashResult = hash(atob(body.fileContent), 'sha512')
+  const hashResult = hash(binary, 'sha512')
   const id = crypto.randomUUID()
 
-  await db1.insert(berryDashMarketplaceIcons).values({
+  await berryDashDb.insert(berryDashMarketplaceIcons).values({
     id,
     userId,
     data: body.fileContent,
@@ -175,9 +120,6 @@ export const handler = async (context: Context) => {
     name: btoa(body.name),
     timestamp: time
   })
-
-  connection0.end()
-  connection1.end()
 
   return jsonResponse({
     success: true,

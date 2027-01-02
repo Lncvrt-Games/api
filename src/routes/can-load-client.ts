@@ -1,4 +1,4 @@
-import { Context } from 'elysia'
+import { RequestContext } from '../lib/context'
 import {
   isAllowedBerryDashDatabaseVersion,
   isAllowedBerryDashVersion,
@@ -12,7 +12,7 @@ import {
   isLatestGRLEVersion
 } from '../lib/geometryrayslncvrtedition'
 
-export const handler = async ({ request, set }: Context) => {
+export const handler = async ({ request, set }: RequestContext) => {
   set.headers['Content-Type'] = 'text/plain'
   const requester = request.headers.get('Requester') ?? '0'
   const clientVersion = request.headers.get('ClientVersion') ?? '0'

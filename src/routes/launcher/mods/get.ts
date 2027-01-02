@@ -1,17 +1,10 @@
+import { RequestContext } from '../../../lib/context'
+import { gamesDb } from '../../../lib/db'
 import { mods, modVersions, users } from '../../../lib/tables'
 import { and, asc, desc, eq, inArray, like } from 'drizzle-orm'
-import { getDatabaseConnection, jsonResponse } from '../../../lib/util'
-import { Context } from 'elysia'
+import { jsonResponse } from '../../../lib/util'
 
-export const handler = async (context: Context) => {
-  const dbResult = getDatabaseConnection(0)
-  if (!dbResult)
-    return jsonResponse(
-      { success: false, message: 'Failed to connect to database' },
-      500
-    )
-  const { connection, db } = dbResult
-
+export const handler = async (context: RequestContext) => {
   const clientplatform = context.headers.clientplatform
   const platform = clientplatform?.split('-')[0]
   const arch = clientplatform?.split('-')[1]
@@ -25,7 +18,6 @@ export const handler = async (context: Context) => {
     else if (arch == 'aarch64' || arch == 'arm64')
       platformsToShow = ['windows-arm64']
     else {
-      connection.end()
       return jsonResponse(
         {
           message: 'Unsupported architecture for Windows',
@@ -42,7 +34,6 @@ export const handler = async (context: Context) => {
     else if (arch == 'aarch64' || arch == 'arm64')
       platformsToShow = ['linux-arm64']
     else {
-      connection.end()
       return jsonResponse(
         {
           message: 'Unsupported architecture for Linux',
@@ -58,7 +49,6 @@ export const handler = async (context: Context) => {
     else if (arch == 'aarch64' || arch == 'arm64')
       platformsToShow = ['macos-arm64', 'macos-universal', 'macos-x64']
     else {
-      connection.end()
       return jsonResponse(
         {
           message: 'Unsupported architecture for macOS',
@@ -71,14 +61,13 @@ export const handler = async (context: Context) => {
   } else if (platform == 'android') platformsToShow = ['android']
   else if (platform == 'ios') platformsToShow = ['ios']
   else {
-    connection.end()
     return jsonResponse(
       { message: 'Unsupported platform', versions: null, games: null },
       400
     )
   }
 
-  const modsRaw = await db
+  const modsRaw = await gamesDb
     .select({
       id: mods.id,
       name: mods.name,
@@ -94,7 +83,7 @@ export const handler = async (context: Context) => {
   const modsFinal = (
     await Promise.all(
       modsRaw.map(async v => {
-        const vi = await db
+        const vi = await gamesDb
           .select({
             id: modVersions.id,
             downloads: modVersions.downloads,
@@ -127,7 +116,7 @@ export const handler = async (context: Context) => {
 
         if (!download || !downloads[download]) return
 
-        const creators = await db
+        const creators = await gamesDb
           .select({ username: users.username })
           .from(users)
           .where(inArray(users.id, JSON.parse(v.creators)))
@@ -148,8 +137,6 @@ export const handler = async (context: Context) => {
       })
     )
   ).filter(v => v != null)
-
-  connection.end()
 
   return jsonResponse(modsFinal)
 }
