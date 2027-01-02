@@ -1,6 +1,8 @@
 import { Elysia, t } from 'elysia'
+import { errorResponse } from '../../lib/util'
 import {
   BerryDashUser,
+  ChatMessage,
   Failure,
   LeaderboardEntry,
   MarketplaceIcon,
@@ -17,7 +19,12 @@ import {
 import { handler as accountGet } from './account/get'
 import { handler as saveGet } from './account/save/get'
 import { handler as savePost } from './account/save/post'
+import { handler as chatroomDelete } from './chatroom/delete'
+import { handler as chatroomGet } from './chatroom/get'
+import { handler as chatroomPost } from './chatroom/post'
+import { handler as chatroomPut } from './chatroom/put'
 import { handler as reportPost } from './chatroom/report/post'
+import { handler as multiplayerStats } from './multiplayer/stats/get'
 import { handler as marketplaceGet } from './icon-marketplace/get'
 import { handler as iconGet } from './icon-marketplace/icon/get'
 import { handler as marketplacePost } from './icon-marketplace/post'
@@ -132,6 +139,61 @@ for (const name of ['score', 'berry', 'coin', 'legacy', 'total'])
       ),
     { detail: { hide: true } }
   )
+
+const chatroomRoutes = new Elysia({
+  prefix: '/chatroom',
+  tags: ['Berry Dash', 'Chatroom']
+})
+  .onError(({ code }) => errorResponse(code))
+  .get('', chatroomGet, {
+    detail: { description: 'The endpoint for getting the latest chatroom messages.' },
+    response: { 200: Success(t.Array(ChatMessage), t.Null()) }
+  })
+  .post('', chatroomPost, {
+    detail: { description: 'The endpoint for sending a chatroom message.' },
+    body: t.Object({ content: t.String() }),
+    headers: SessionHeaders,
+    response: { 200: Success(ChatMessage, t.Null()), 400: Failure, 401: Failure }
+  })
+  .put('/:id', chatroomPut, {
+    detail: {
+      description:
+        'The endpoint for editing your own chatroom message.' + intNotStr('id')
+    },
+    params: t.Object({ id: t.Numeric({ minimum: 1 }) }),
+    body: t.Object({ content: t.String() }),
+    headers: SessionHeaders,
+    response: {
+      200: Success(ChatMessage, t.Null()),
+      400: Failure,
+      401: Failure,
+      404: Failure
+    }
+  })
+  .delete('/:id', chatroomDelete, {
+    detail: {
+      description:
+        'The endpoint for deleting your own chatroom message.' + intNotStr('id')
+    },
+    params: t.Object({ id: t.Numeric({ minimum: 1 }) }),
+    headers: SessionHeaders,
+    response: { 200: Empty, 401: Failure, 404: Failure }
+  })
+
+const multiplayerRoutes = new Elysia({
+  prefix: '/multiplayer',
+  tags: ['Berry Dash', 'Multiplayer']
+}).get('/stats', multiplayerStats, {
+  detail: {
+    description: 'The endpoint for getting the global multiplayer score and attempts.'
+  },
+  response: {
+    200: Success(
+      t.Object({ score: t.Number(), attempts: t.Number() }),
+      t.Null()
+    )
+  }
+})
 
 const profileRoutes = new Elysia({ tags: ['Berry Dash', 'Profiles'] })
   .get('/profile/posts', postsGet, {
@@ -282,6 +344,8 @@ export const berryDashRoutes = new Elysia({ prefix: '/berrydash' })
   .use(leaderboardRoutes)
   .use(legacyLeaderboardRoutes)
   .use(profileRoutes)
+  .use(chatroomRoutes)
+  .use(multiplayerRoutes)
   .use(marketplaceRoutes)
   .post('/chatroom/report', reportPost, {
     detail: {

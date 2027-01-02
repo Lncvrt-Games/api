@@ -189,3 +189,17 @@ export const SplashText = t.Object({
   content: t.String(),
   attributes: t.Record(t.String(), t.Any())
 })
+
+export const ChatMessage = t.Object({
+  id: t.Number(),
+  username: t.String(),
+  userId: t.Number(),
+  content: t.String(),
+  icon: t.Number(),
+  overlay: t.Number(),
+  birdColor: Color,
+  overlayColor: Color,
+  customIcon: Nullable(t.String()),
+  timestamp: t.Number(),
+  editedAt: t.Number()
+})

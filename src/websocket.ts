@@ -862,3 +862,13 @@ export const websocket = new Elysia().ws('/ws', {
     }
   }
 })
+
+export const broadcastToChatroom = (payload: Record<string, unknown>) => {
+  const body = JSON.stringify(payload)
+  for (const client of clients) {
+    if (!clientInfo.some(info => info.Id === client.id)) continue
+    client.send(body)
+  }
+}
+
+export const getMultiplayerStats = () => ({ ...multiplayerData })
